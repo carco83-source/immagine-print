@@ -19,7 +19,7 @@ const centered = (aspect, imgAspect) => {
 export const ImageEditor = ({ image, aspect, testid, onDone }) => {
   const [work, setWork] = useState(image);
   const [crop, setCrop] = useState(null);
-  const [lock, setLock] = useState(true);
+  const [lock, setLock] = useState(false);
   const [adj, setAdj] = useState(ADJ0);
   const [busy, setBusy] = useState(false);
   const imgAspect = work.w / work.h;
@@ -71,8 +71,8 @@ export const ImageEditor = ({ image, aspect, testid, onDone }) => {
       </div>
       {crop && (
         <div className="mt-2 flex gap-1.5">
+          <button data-testid={`${testid}-crop-free`} onClick={() => setLockMode(false)} className={tool(!lock)}>Libero (lati indipendenti)</button>
           <button data-testid={`${testid}-crop-format`} onClick={() => setLockMode(true)} className={tool(lock)}>Come formato</button>
-          <button data-testid={`${testid}-crop-free`} onClick={() => setLockMode(false)} className={tool(!lock)}>Libero</button>
         </div>
       )}
       <div className="mt-3 space-y-2.5">

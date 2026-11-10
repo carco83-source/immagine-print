@@ -36,6 +36,7 @@
 - Editor visuale DecoStage: elementi spostabili col mouse/dito, angoli = ingrandimento proporzionale, lati = deformazione; slider rimossi; più testi/riquadri/cerchi con chip di selezione
 - Rotazione elementi (maniglia + slider, snap 45°), angoli arrotondati riquadri, forma cuore
 - Cancellazione elementi: X rossa sul selezionato, tasto Canc/Backspace, X sulle etichette, "Cancella tutto" per lato
+- Ritaglio: modalità predefinita "Libero (lati indipendenti)", maniglie laterali sempre visibili anche su touch
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload
