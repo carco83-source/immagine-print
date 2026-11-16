@@ -164,7 +164,47 @@ export async function enhanceImage(image) {
 }
 
 // Applies crop (percent of image) and brightness/contrast/saturation (-100..100) to a new image.
-export async function applyEdits(image, crop, adj) {
+const toFile = async (cv, image, prefix) => {
+  const jpg = image.file.type === "image/jpeg";
+  const type = jpg ? "image/jpeg" : "image/png";
+  const blob = await new Promise((res) => cv.toBlob(res, type, 0.92));
+  return loadImage(new File([blob], `${prefix}_${image.file.name.replace(/\.\w+$/, "")}.${jpg ? "jpg" : "png"}`, { type }));
+};
+
+// quarter: 1 = 90° clockwise, -1 = counter-clockwise; flip: "h" | "v"
+export async function transformImage(image, { quarter = 0, flip = null }) {
+  const swap = quarter !== 0;
+  const cv = document.createElement("canvas");
+  cv.width = swap ? image.h : image.w;
+  cv.height = swap ? image.w : image.h;
+  const ctx = cv.getContext("2d");
+  ctx.translate(cv.width / 2, cv.height / 2);
+  if (quarter) ctx.rotate((quarter * Math.PI) / 2);
+  if (flip) ctx.scale(flip === "h" ? -1 : 1, flip === "v" ? -1 : 1);
+  ctx.drawImage(image.el, -image.w / 2, -image.h / 2);
+  return toFile(cv, image, "ruotata");
+}
+
+// Zoom needed so a picture rotated by deg still covers its own frame (no empty corners).
+export const straightenScale = (deg, w, h) => {
+  const a = (Math.abs(deg) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  return Math.max((w * c + h * s) / w, (w * s + h * c) / h);
+};
+
+export async function applyEdits(image, crop, adj, deg = 0) {
+  let src = image.el;
+  if (deg) {
+    const r = document.createElement("canvas");
+    r.width = image.w;
+    r.height = image.h;
+    const rc = r.getContext("2d");
+    const k = straightenScale(deg, image.w, image.h);
+    rc.translate(image.w / 2, image.h / 2);
+    rc.rotate((deg * Math.PI) / 180);
+    rc.scale(k, k);
+    rc.drawImage(image.el, -image.w / 2, -image.h / 2);
+    src = r;
+  }
   const sx = crop ? Math.round((crop.x / 100) * image.w) : 0, sy = crop ? Math.round((crop.y / 100) * image.h) : 0;
   const w = crop ? Math.max(1, Math.round((crop.width / 100) * image.w)) : image.w;
   const h = crop ? Math.max(1, Math.round((crop.height / 100) * image.h)) : image.h;
@@ -172,7 +212,7 @@ export async function applyEdits(image, crop, adj) {
   cv.width = w;
   cv.height = h;
   const ctx = cv.getContext("2d");
-  ctx.drawImage(image.el, sx, sy, w, h, 0, 0, w, h);
+  ctx.drawImage(src, sx, sy, w, h, 0, 0, w, h);
   const b = 1 + adj.brightness / 100, c = 1 + adj.contrast / 100, sat = 1 + adj.saturation / 100;
   if (b !== 1 || c !== 1 || sat !== 1) {
     const data = ctx.getImageData(0, 0, w, h);
@@ -185,8 +225,5 @@ export async function applyEdits(image, crop, adj) {
     }
     ctx.putImageData(data, 0, 0);
   }
-  const jpg = image.file.type === "image/jpeg";
-  const type = jpg ? "image/jpeg" : "image/png";
-  const blob = await new Promise((res) => cv.toBlob(res, type, 0.92));
-  return loadImage(new File([blob], `modificata_${image.file.name.replace(/\.\w+$/, "")}.${jpg ? "jpg" : "png"}`, { type }));
+  return toFile(cv, image, "modificata");
 }

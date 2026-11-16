@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Type, Square, Circle, Trash2, Heart, X } from "lucide-react";
+import { Type, Square, Circle, Trash2, Heart, X, Copy } from "lucide-react";
 import { Switch } from "./ui/switch";
 import { Segmented } from "./Field";
 import { TextEditor } from "./TextEditor";
@@ -10,11 +10,14 @@ const NAMES = { none: "Testo", rect: "Rettangolo", ellipse: "Cerchio / Ovale", h
 const addBtn = "flex flex-1 items-center justify-center gap-1 rounded-md border border-slate-700 py-2 text-[11px] text-slate-200 transition-colors hover:border-[#00A8E8]";
 const colorCls = "h-7 w-9 cursor-pointer rounded border border-slate-700 bg-transparent p-0.5";
 
-const LayerEditor = ({ l, k, t, onChange, onDelete, ratio }) => (
+const LayerEditor = ({ l, k, t, onChange, onDelete, onDup, ratio }) => (
   <div data-testid={t} className="mt-2 rounded-md border border-[#00A8E8]/40 bg-[#0B0F17] p-2.5">
     <div className="mb-2 flex items-center justify-between">
       <span className="text-[11px] font-medium text-slate-200">{k + 1}. {NAMES[l.shape]}</span>
-      <button data-testid={`${t}-delete`} onClick={onDelete} title="Elimina" className="rounded-sm p-1 text-slate-500 hover:bg-red-500/15 hover:text-red-400"><Trash2 size={13} /></button>
+      <div className="flex items-center gap-1">
+        <button data-testid={`${t}-duplicate`} onClick={onDup} title="Duplica" className="flex items-center gap-1 rounded-sm px-1.5 py-1 text-[10px] text-slate-400 hover:bg-[#00A8E8]/15 hover:text-[#00A8E8]"><Copy size={12} /> Duplica</button>
+        <button data-testid={`${t}-delete`} onClick={onDelete} title="Elimina" className="rounded-sm p-1 text-slate-500 hover:bg-red-500/15 hover:text-red-400"><Trash2 size={13} /></button>
+      </div>
     </div>
     <Segmented testid={`${t}-shape`} value={l.shape} onChange={(v) => onChange({ shape: v })}
       options={[{ value: "none", label: "Testo" }, { value: "rect", label: "Riquadro" }, { value: "ellipse", label: "Ovale" }, { value: "heart", label: "Cuore" }]} />
@@ -64,6 +67,13 @@ export const DecoPanel = ({ item, t, set, duplex }) => {
   const add = (shape) => { const l = newLayer(shape); put({ layers: [...d.layers, l] }); setSel(l.id); activateStage(`${pt}-stage`); };
   const k = d.layers.findIndex((l) => l.id === sel);
   const del = (id) => { put({ layers: d.layers.filter((x) => x.id !== id) }); if (id === sel) setSel(null); };
+  const dup = (id) => {
+    const src = d.layers.find((x) => x.id === id);
+    const c = { ...newLayer(src.shape), ...src, txt: { ...src.txt }, id: newLayer(src.shape).id, x: Math.min(85, src.x + 4), y: Math.min(85, src.y + 4) };
+    put({ layers: [...d.layers, c] });
+    setSel(c.id);
+    activateStage(`${pt}-stage`);
+  };
   return (
     <div data-testid={`${t}-deco`} className="mt-3 rounded-md border border-[#00A8E8]/25 bg-[#00A8E8]/5 p-2.5">
       <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-[#00A8E8]">Testi, forme e sfondo</span>
@@ -108,7 +118,7 @@ export const DecoPanel = ({ item, t, set, duplex }) => {
       )}
       {k >= 0 && (
         <LayerEditor l={d.layers[k]} k={k} t={`${pt}-layer-${k}`} ratio={item.width / item.height}
-          onChange={(patch) => upd(sel, patch)} onDelete={() => del(sel)} />
+          onChange={(patch) => upd(sel, patch)} onDelete={() => del(sel)} onDup={() => dup(sel)} />
       )}
     </div>
   );

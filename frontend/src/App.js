@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useHistory } from "./lib/useHistory";
+import { Undo2, Redo2 } from "lucide-react";
 import "@/App.css";
 import axios from "axios";
 import { toast } from "sonner";
@@ -43,6 +45,18 @@ export default function App() {
   const [view, setView] = useState("front");
   const [pageIdx, setPageIdx] = useState(0);
   const [loading, setLoading] = useState(false);
+  const snap = useMemo(() => ({ p, items }), [p, items]);
+  const { undo, redo, canUndo, canRedo } = useHistory(snap, (s) => { setP(s.p); setItems(s.items); });
+  useEffect(() => {
+    const key = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+      else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [undo, redo]);
   const set = (patch) => setP((s) => ({ ...s, ...patch }));
   const update = (id, patch) => setItems((s) => s.map((it) => (it.id === id ? { ...it, ...patch } : it)));
   const remove = (id) => setItems((s) => s.filter((it) => it.id !== id));
@@ -164,7 +178,19 @@ export default function App() {
           </div>
           <h1 className="font-display text-lg font-bold tracking-tight">Impagina<span className="text-slate-500">Print</span></h1>
         </div>
-        <span data-testid="sheet-dims" className="font-mono text-[11px] text-slate-400">{p.sheet} · {info.W} × {info.H} cm</span>
+        <div className="flex items-center gap-4">
+          <div className="flex gap-1">
+            <button data-testid="undo-btn" onClick={undo} disabled={!canUndo} title="Annulla (Ctrl+Z)"
+              className="flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-200 transition-colors hover:border-[#00A8E8] disabled:opacity-30 disabled:hover:border-slate-700">
+              <Undo2 size={13} /> <span className="hidden sm:inline">Annulla</span>
+            </button>
+            <button data-testid="redo-btn" onClick={redo} disabled={!canRedo} title="Ripeti (Ctrl+Y)"
+              className="flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-200 transition-colors hover:border-[#00A8E8] disabled:opacity-30 disabled:hover:border-slate-700">
+              <Redo2 size={13} /> <span className="hidden sm:inline">Ripeti</span>
+            </button>
+          </div>
+          <span data-testid="sheet-dims" className="hidden font-mono text-[11px] text-slate-400 sm:inline">{p.sheet} · {info.W} × {info.H} cm</span>
+        </div>
       </header>
 
       <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">

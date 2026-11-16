@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import ReactCrop from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
-import { Crop, Sparkles, Eraser, Scissors, RotateCcw, Check } from "lucide-react";
+import { Crop, Sparkles, Eraser, Scissors, RotateCcw, RotateCw, FlipHorizontal2, FlipVertical2, Check } from "lucide-react";
 import { Slider } from "./ui/slider";
-import { trimImage, removeCheckerboard, enhanceImage, applyEdits } from "../lib/image";
+import { trimImage, removeCheckerboard, enhanceImage, applyEdits, transformImage, straightenScale } from "../lib/image";
 
 const ADJ0 = { brightness: 0, contrast: 0, saturation: 0 };
 const SLIDERS = [["brightness", "Luminosità"], ["contrast", "Contrasto"], ["saturation", "Saturazione"]];
@@ -22,6 +22,7 @@ export const ImageEditor = ({ image, aspect, testid, onDone }) => {
   const [lock, setLock] = useState(false);
   const [adj, setAdj] = useState(ADJ0);
   const [busy, setBusy] = useState(false);
+  const [deg, setDeg] = useState(0);
   const imgAspect = work.w / work.h;
   useEffect(() => {
     setCrop((c) => (c && lock ? centered(aspect, work.w / work.h) : c));
@@ -38,16 +39,24 @@ export const ImageEditor = ({ image, aspect, testid, onDone }) => {
   };
   const toggleCrop = () => setCrop(crop ? null : centered(lock ? aspect : null, imgAspect));
   const setLockMode = (v) => { setLock(v); setCrop(centered(v ? aspect : null, imgAspect)); };
-  const reset = () => { setWork(image.orig || image); setCrop(null); setAdj(ADJ0); };
+  const reset = () => { setWork(image.orig || image); setCrop(null); setAdj(ADJ0); setDeg(0); };
   const done = async () => {
-    const touched = crop || adj.brightness || adj.contrast || adj.saturation;
+    const touched = crop || adj.brightness || adj.contrast || adj.saturation || deg;
     if (!touched && work === image) return onDone(image);
     setBusy(true);
-    const out = touched ? await applyEdits(work, crop, adj) : work;
+    const out = touched ? await applyEdits(work, crop, adj, deg) : work;
     setBusy(false);
     onDone({ ...out, orig: image.orig || image });
   };
+  const turn = (o) => async () => {
+    setBusy(true);
+    const t = await transformImage(work, o);
+    setBusy(false);
+    setWork(t);
+    setCrop((c) => (c ? centered(lock ? aspect : null, t.w / t.h) : null));
+  };
   const filter = `brightness(${1 + adj.brightness / 100}) contrast(${1 + adj.contrast / 100}) saturate(${1 + adj.saturation / 100})`;
+  const imgStyle = { filter, transform: deg ? `rotate(${deg}deg) scale(${straightenScale(deg, work.w, work.h)})` : undefined };
   const tool = (on) => `flex items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] transition-colors disabled:opacity-40 ${on ? "border-[#E6007E] bg-[#E6007E]/20 text-white" : "border-slate-700 text-slate-300 hover:border-slate-400"}`;
 
   return (
@@ -55,13 +64,26 @@ export const ImageEditor = ({ image, aspect, testid, onDone }) => {
       <div className="flex max-h-72 items-center justify-center overflow-hidden rounded-sm bg-[repeating-conic-gradient(#1f2937_0_25%,#111827_0_50%)] bg-[length:16px_16px]">
         {crop ? (
           <ReactCrop className="max-h-72" crop={crop} onChange={(_, pc) => setCrop(pc)} aspect={lock ? aspect : undefined} keepSelection ruleOfThirds>
-            <img data-testid={`${testid}-editor-img`} src={work.url} alt="" className="block" style={{ filter, maxHeight: "18rem", width: "auto", height: "auto", maxWidth: "100%" }} />
+            <img data-testid={`${testid}-editor-img`} src={work.url} alt="" className="block" style={{ ...imgStyle, maxHeight: "18rem", width: "auto", height: "auto", maxWidth: "100%" }} />
           </ReactCrop>
         ) : (
-          <img data-testid={`${testid}-editor-img`} src={work.url} alt="" className="max-h-72 w-auto object-contain" style={{ filter }} />
+          <div className="overflow-hidden">
+            <img data-testid={`${testid}-editor-img`} src={work.url} alt="" className="block max-h-72 w-auto object-contain" style={imgStyle} />
+          </div>
         )}
       </div>
       <p data-testid={`${testid}-info`} className="mt-1 font-mono text-[9px] text-slate-500">{work.w}×{work.h}px</p>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <button data-testid={`${testid}-rot-left`} disabled={busy} onClick={turn({ quarter: -1 })} title="Ruota 90° a sinistra" className={tool(false)}><RotateCcw size={12} /> 90°</button>
+        <button data-testid={`${testid}-rot-right`} disabled={busy} onClick={turn({ quarter: 1 })} title="Ruota 90° a destra" className={tool(false)}><RotateCw size={12} /> 90°</button>
+        <button data-testid={`${testid}-flip-h`} disabled={busy} onClick={turn({ flip: "h" })} title="Specchia orizzontale" className={tool(false)}><FlipHorizontal2 size={12} /> Specchia</button>
+        <button data-testid={`${testid}-flip-v`} disabled={busy} onClick={turn({ flip: "v" })} title="Capovolgi verticale" className={tool(false)}><FlipVertical2 size={12} /> Capovolgi</button>
+      </div>
+      <div className="mt-2 grid grid-cols-[78px_1fr_44px] items-center gap-2">
+        <span className="text-[10px] text-slate-400">Raddrizza</span>
+        <Slider className="edit-slider" data-testid={`${testid}-straighten`} min={-15} max={15} step={0.5} value={[deg]} onValueChange={([v]) => setDeg(v)} />
+        <button data-testid={`${testid}-straighten-reset`} onClick={() => setDeg(0)} title="Azzera" className="text-right font-mono text-[10px] text-slate-400 hover:text-white">{deg > 0 ? "+" : ""}{deg}°</button>
+      </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         <button data-testid={`${testid}-crop-toggle`} onClick={toggleCrop} className={tool(!!crop)}><Crop size={12} /> Ritaglia</button>
         <button data-testid={`${testid}-enhance`} disabled={busy} onClick={op(enhanceImage, (t) => `Immagine migliorata (${t.w}×${t.h}px)`, "Impossibile migliorare")} className={tool(false)}><Sparkles size={12} /> Migliora</button>
