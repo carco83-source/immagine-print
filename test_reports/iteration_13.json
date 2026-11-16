@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only test (desktop 1920x1080) of rotate/flip/straighten, duplicate layer, undo/redo, plus a regression check of export and save. Test image: 800x1100 PNG with the left half red, the right half blue and a green band on top. Pixels were sampled from the editor image through a canvas. Everything passes except one minor undo-history bug. (1) Rotate: rot-right changes the info from 800x1100px to 1100x800px, and the pixels are correct (green goes to the right side). rot-left changes it back. (2) Flip: flip-h swaps red and blue, and flip-v moves the green band to the bottom. After Fine and reopening, the image still has the flipped content. (3) Straighten: 4x ArrowRight on the slider thumb gives the label +2° and the style rotate(2deg) scale(1.04738). The screenshot shows no empty corners. Clicking reset gives 0°. Setting -5° and pressing Fine keeps the size at 800x1100, all 4 corners are filled with no transparent or empty pixels, and the content is rotated. (4) Rotate then crop: after rot-right (1100x800), Ritaglia + Libero + Fine gives 880x640, which is the 80% crop applied to the rotated image. (5) Duplicate: rect with fill #ff8800 and text ORIG, then Duplica. The chips are '1. Rettangolo · ORIG' and '2. Rettangolo · ORIG'. The copy is selected (the editor shows '2. Rettangolo') and is offset from 15%,30% to 19%,34% with the same fill and text. Editing the copy to COPY leaves the original as ORIG. (6) Undo/Redo: both buttons are disabled at start. Drag, wait 600ms, undo puts the box back at 19%,34%, and redo moves it again to 41.2%,43.4%. Deleting with the stage X and then undo restores the layer. A3 then undo gives A4 again. With focus on the body, Ctrl+Y gives A3 and Ctrl+Z gives A4. Ctrl+Z inside the textarea only undoes the text natively (COPYXY -> COPYX), the global state is untouched and the chip matches the textarea. (7) Regression: PDF export (stampa_A4_vert.pdf) and PNG export (stampa_A4_vert.png) download with toasts. Save (save-work-btn plus prompt) shows the toast 'Lavoro \"TEST_undo_work\" salvato'. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Undo history / ImageEditor no-op Fine", "issue": "Opening the editor (Modifica) and clicking Fine without changes calls onDone(image), which calls set({front: same image}). This creates a new items array, so useHistory records an undo step that changes nothing and also CLEARS the redo stack. Reproduction: rotate 90°, Fine, Annulla (back to 800x1100). Then open Modifica just to look and click Fine: Ripeti becomes disabled and the redo is lost. In the same way, rotate, Fine, open, Fine, Annulla leaves the image still rotated, because the first undo only removes the empty step. Fix: in ImageDrop onDone, skip onChange when img === image (or only close the editor). A more general fix is to make the useHistory timeout skip when the snapshot is shallow-equal (same p, and items whose elements are all the same references).", "selector": "[data-testid='item-0-front-done'], [data-testid='redo-btn']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Avoid creating an undo step (and clearing redo) when the image editor is closed with Fine and nothing changed. Skip onChange when the image is the same, or dedupe snapshots that have no real changes in useHistory."
+  ],
+  "critical_code_review_comments": [
+    "useHistory stores full {p, items} snapshots, and item.front holds image objects (el/url/file). Those are references, so memory is fine, but the object URLs of images that were edited away are never revoked (60 steps). This is acceptable.",
+    "The DecoPanel 'sel' state is not part of history. After undoing a duplicate, sel points to a layer that no longer exists; k=-1 handles this safely (the editor just hides).",
+    "dup() calls newLayer() twice: once for the defaults and once more just to get an id. This is minor; generate the id once."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "~97% (all requested features pass; 1 low-priority history edge case)"},
+  "seed_data_creation": "Saved work 'TEST_undo_work' exists only in the test browser's local storage (client-side), with no shared DB impact.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The test image /tmp/imgs/rb.png (800x1100, left red / right blue / green top band) was created with PIL. Upload it via item-0-front-input and then click item-0-front-edit. Sample the editor pixels by drawing [data-testid=item-0-front-editor-img].src onto a canvas. Straighten: focus [data-testid=item-0-front-straighten] [role=slider] and press ArrowRight/ArrowLeft (step 0.5). Delete via the stage X: dispatch_event('pointerdown') on item-0-deco-front-stage-box-K-delete. Save uses window.prompt; accept it with asyncio.ensure_future(d.accept('name'))."
+}

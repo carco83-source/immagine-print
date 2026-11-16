@@ -37,6 +37,8 @@
 - Rotazione elementi (maniglia + slider, snap 45°), angoli arrotondati riquadri, forma cuore
 - Cancellazione elementi: X rossa sul selezionato, tasto Canc/Backspace, X sulle etichette, "Cancella tutto" per lato
 - Ritaglio: modalità predefinita "Libero (lati indipendenti)", maniglie laterali sempre visibili anche su touch
+- Editor immagine: ruota 90° sx/dx, specchia, capovolgi, raddrizza ±15° (zoom automatico senza angoli vuoti)
+- Duplica elemento (testo/forma) con stesso stile; Annulla/Ripeti globale (header + Ctrl+Z/Ctrl+Y, raggruppamento 400ms, lib/useHistory.js)
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload
