@@ -21,7 +21,7 @@ import { tileSize } from "./lib/layout";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const DEFAULTS = {
-  sheet: "A4", orientation: "portrait", duplex: false, width: 8.5, height: 5.5,
+  sheet: "A4", custom_w: 25, custom_h: 35, orientation: "portrait", duplex: false, width: 8.5, height: 5.5,
   margin_top: 1, margin_bottom: 1, margin_left: 1, margin_right: 1, gap: 0,
   cut_marks: true, cut_color: "#000000", flip: "long", format: "pdf", dpi: 300,
 };
@@ -101,7 +101,7 @@ export default function App() {
     await restoreFonts(w.fonts || []);
     const load = (f) => (f ? loadImage(new File([f], f.name || "immagine.png", { type: f.type })) : null);
     const restored = await Promise.all(w.items.map(async (it) => ({ ...it, id: ++uid, front: await load(it.front), back: await load(it.back) })));
-    setP({ ...DEFAULTS, ...w.p });
+    setP({ ...DEFAULTS, ...w.p, ...(w.p.sheet === "25x35" ? { sheet: "custom", custom_w: 25, custom_h: 35 } : {}) });
     setItems(restored.length ? restored : [newItem()]);
     setPageIdx(0);
     toast.success(`Lavoro "${w.name}" aperto`);
@@ -153,7 +153,7 @@ export default function App() {
       }
       const res = await axios.post(`${API}/generate`, fd, { responseType: "blob" });
       const multi = p.format !== "pdf" && (p.duplex || info.pages.length > 1);
-      const name = `stampa_${p.sheet}_${p.orientation === "portrait" ? "vert" : "oriz"}.${multi ? "zip" : p.format}`;
+      const name = `stampa_${p.sheet === "custom" ? `${p.custom_w}x${p.custom_h}cm` : `${p.sheet}_${p.orientation === "portrait" ? "vert" : "oriz"}`}.${multi ? "zip" : p.format}`;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(res.data);
       a.download = name;
@@ -189,7 +189,7 @@ export default function App() {
               <Redo2 size={13} /> <span className="hidden sm:inline">Ripeti</span>
             </button>
           </div>
-          <span data-testid="sheet-dims" className="hidden font-mono text-[11px] text-slate-400 sm:inline">{p.sheet} · {info.W} × {info.H} cm</span>
+          <span data-testid="sheet-dims" className="hidden font-mono text-[11px] text-slate-400 sm:inline">{p.sheet === "custom" ? "Personalizzato" : p.sheet} · {info.W} × {info.H} cm</span>
         </div>
       </header>
 

@@ -39,6 +39,7 @@
 - Ritaglio: modalità predefinita "Libero (lati indipendenti)", maniglie laterali sempre visibili anche su touch
 - Editor immagine: ruota 90° sx/dx, specchia, capovolgi, raddrizza ±15° (zoom automatico senza angoli vuoti)
 - Duplica elemento (testo/forma) con stesso stile; Annulla/Ripeti globale (header + Ctrl+Z/Ctrl+Y, raggruppamento 400ms, lib/useHistory.js)
+- Foglio "Su misura" (sheet=custom, custom_w/custom_h 2–100 cm) al posto di 25×35; limite 160MP per PNG/JPG
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

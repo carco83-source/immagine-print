@@ -2,8 +2,8 @@ export const SHEETS = {
   A4: { w: 21.0, h: 29.7, label: "A4", desc: "210 × 297" },
   A3: { w: 29.7, h: 42.0, label: "A3", desc: "297 × 420" },
   "32x45": { w: 32.0, h: 45.0, label: "32×45", desc: "320 × 450" },
-  "25x35": { w: 25.0, h: 35.0, label: "25×35", desc: "250 × 350" },
   A5: { w: 14.8, h: 21.0, label: "A5", desc: "148 × 210" },
+  custom: { label: "Su misura", desc: "personalizzato" },
 };
 
 const O = 0.2;
@@ -11,6 +11,7 @@ const L = 0.5;
 const EPS = 1e-6;
 
 export function sheetDims(p) {
+  if (p.sheet === "custom") return [p.custom_w, p.custom_h];
   const { w, h } = SHEETS[p.sheet];
   return p.orientation === "landscape" ? [h, w] : [w, h];
 }

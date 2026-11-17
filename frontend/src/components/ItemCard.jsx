@@ -45,8 +45,16 @@ export const ItemCard = ({ item, i, p, setP, onSave, renderMini, update, remove,
           <Segmented testid="sheet" value={p.sheet} onChange={(v) => setP({ sheet: v })}
             options={Object.entries(SHEETS).map(([k, s]) => ({ value: k, label: s.label, sub: s.desc }))} />
           <div className="mt-2">
-            <Segmented testid="orientation" value={p.orientation} onChange={(v) => setP({ orientation: v })}
-              options={[{ value: "portrait", label: "Verticale" }, { value: "landscape", label: "Orizzontale" }]} />
+            {p.sheet === "custom" ? (
+              <div data-testid="custom-sheet" className="grid grid-cols-2 gap-2">
+                <NumField testid="custom-w" label="Larghezza foglio" value={p.custom_w} min={2} step={0.5} onChange={(v) => setP({ custom_w: Math.min(100, v) })} />
+                <NumField testid="custom-h" label="Altezza foglio" value={p.custom_h} min={2} step={0.5} onChange={(v) => setP({ custom_h: Math.min(100, v) })} />
+                <p className="col-span-2 text-[10px] text-slate-500">Da 2 a 100 cm. Il file generato avrà esattamente questa misura.</p>
+              </div>
+            ) : (
+              <Segmented testid="orientation" value={p.orientation} onChange={(v) => setP({ orientation: v })}
+                options={[{ value: "portrait", label: "Verticale" }, { value: "landscape", label: "Orizzontale" }]} />
+            )}
           </div>
         </div>
       )}

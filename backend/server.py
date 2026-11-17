@@ -21,7 +21,7 @@ load_dotenv(ROOT_DIR / '.env')
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
-SHEETS = {"A4": (21.0, 29.7), "A3": (29.7, 42.0), "32x45": (32.0, 45.0), "25x35": (25.0, 35.0), "A5": (14.8, 21.0)}
+SHEETS = {"A4": (21.0, 29.7), "A3": (29.7, 42.0), "32x45": (32.0, 45.0), "A5": (14.8, 21.0)}
 MARK_OFFSET = 0.2
 MARK_LEN = 0.5
 EPS = 1e-6
@@ -38,7 +38,9 @@ class Item(BaseModel):
 
 
 class Params(BaseModel):
-    sheet: Literal["A4", "A3", "32x45", "25x35", "A5"] = "A4"
+    sheet: Literal["A4", "A3", "32x45", "A5", "custom"] = "A4"
+    custom_w: float = Field(ge=2, le=100, default=25)
+    custom_h: float = Field(ge=2, le=100, default=35)
     orientation: Literal["portrait", "landscape"] = "portrait"
     items: List[Item] = Field(min_length=1)
     duplex: bool = False
@@ -61,9 +63,12 @@ def tile_size(it: Item, p: Params):
 
 
 def compute_pages(p: Params):
-    W, H = SHEETS[p.sheet]
-    if p.orientation == "landscape":
-        W, H = H, W
+    if p.sheet == "custom":
+        W, H = p.custom_w, p.custom_h
+    else:
+        W, H = SHEETS[p.sheet]
+        if p.orientation == "landscape":
+            W, H = H, W
     aw = W - p.margin_left - p.margin_right
     ah = H - p.margin_top - p.margin_bottom
     pages, cur, x, y, row_h, unfit = [], [], 0.0, 0.0, 0.0, 0
@@ -309,6 +314,8 @@ async def generate(request: Request):
     if p.format == "pdf":
         return Response(render_pdf(p, W, H, pages, fronts, backs), media_type="application/pdf",
                         headers={"Content-Disposition": 'attachment; filename="stampa.pdf"'})
+    if (W / 2.54 * p.dpi) * (H / 2.54 * p.dpi) > 160e6:
+        raise HTTPException(400, "Foglio troppo grande per questa risoluzione: scegli meno dpi oppure il PDF")
 
     ext, cache = p.format, TileCache(p)
     files = []
