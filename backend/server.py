@@ -21,7 +21,7 @@ load_dotenv(ROOT_DIR / '.env')
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
-SHEETS = {"A4": (21.0, 29.7), "A3": (29.7, 42.0), "32x45": (32.0, 45.0), "A5": (14.8, 21.0)}
+SHEETS = {"A4": (21.0, 29.7), "A3": (29.7, 42.0), "32x45": (32.0, 45.0), "25x35": (25.0, 35.0), "A5": (14.8, 21.0)}
 MARK_OFFSET = 0.2
 MARK_LEN = 0.5
 EPS = 1e-6
@@ -38,7 +38,7 @@ class Item(BaseModel):
 
 
 class Params(BaseModel):
-    sheet: Literal["A4", "A3", "32x45", "A5"] = "A4"
+    sheet: Literal["A4", "A3", "32x45", "25x35", "A5"] = "A4"
     orientation: Literal["portrait", "landscape"] = "portrait"
     items: List[Item] = Field(min_length=1)
     duplex: bool = False
