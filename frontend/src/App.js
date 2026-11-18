@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useHistory } from "./lib/useHistory";
-import { Undo2, Redo2 } from "lucide-react";
+import { Toolbar } from "./components/Toolbar";
+import { EraserDialog } from "./components/EraserDialog";
 import "@/App.css";
 import axios from "axios";
 import { toast } from "sonner";
@@ -57,6 +58,14 @@ export default function App() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [undo, redo]);
+  const [eraser, setEraser] = useState(false);
+  const eraserTargets = useMemo(() => items.flatMap((it, i) => {
+    const L = String.fromCharCode(65 + i);
+    return [
+      it.front && { key: `${i}-front`, id: it.id, side: "front", image: it.front, label: p.duplex ? `${L} fronte` : L },
+      p.duplex && it.back && { key: `${i}-back`, id: it.id, side: "back", image: it.back, label: `${L} retro` },
+    ].filter(Boolean);
+  }), [items, p.duplex]);
   const set = (patch) => setP((s) => ({ ...s, ...patch }));
   const update = (id, patch) => setItems((s) => s.map((it) => (it.id === id ? { ...it, ...patch } : it)));
   const remove = (id) => setItems((s) => s.filter((it) => it.id !== id));
@@ -171,27 +180,18 @@ export default function App() {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#0B0F17] text-slate-100">
       <Toaster theme="dark" position="top-right" />
-      <header className="z-30 flex h-14 shrink-0 items-center justify-between border-b border-slate-800 bg-[#111827]/90 px-6 backdrop-blur-md">
-        <div className="flex items-center gap-3">
+      <header className="z-30 flex h-14 shrink-0 items-center justify-between border-b border-slate-800 bg-[#111827]/90 px-4 backdrop-blur-md lg:px-6">
+        <div className="flex shrink-0 items-center gap-3">
           <div className="flex gap-0.5">
             {["#00A8E8", "#E6007E", "#FFD100", "#F1F5F9"].map((c) => <span key={c} className="h-4 w-1.5" style={{ background: c }} />)}
           </div>
-          <h1 className="font-display text-lg font-bold tracking-tight">Impagina<span className="text-slate-500">Print</span></h1>
+          <h1 className="hidden font-display text-lg font-bold tracking-tight sm:block">Impagina<span className="text-slate-500">Print</span></h1>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex gap-1">
-            <button data-testid="undo-btn" onClick={undo} disabled={!canUndo} title="Annulla (Ctrl+Z)"
-              className="flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-200 transition-colors hover:border-[#00A8E8] disabled:opacity-30 disabled:hover:border-slate-700">
-              <Undo2 size={13} /> <span className="hidden sm:inline">Annulla</span>
-            </button>
-            <button data-testid="redo-btn" onClick={redo} disabled={!canRedo} title="Ripeti (Ctrl+Y)"
-              className="flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-200 transition-colors hover:border-[#00A8E8] disabled:opacity-30 disabled:hover:border-slate-700">
-              <Redo2 size={13} /> <span className="hidden sm:inline">Ripeti</span>
-            </button>
-          </div>
-          <span data-testid="sheet-dims" className="hidden font-mono text-[11px] text-slate-400 sm:inline">{p.sheet === "custom" ? "Personalizzato" : p.sheet} · {info.W} × {info.H} cm</span>
-        </div>
+        <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onEraser={() => setEraser(true)} />
+        <span data-testid="sheet-dims" className="hidden shrink-0 font-mono text-[11px] text-slate-400 md:inline">{p.sheet === "custom" ? "Su misura" : p.sheet} · {info.W} × {info.H} cm</span>
       </header>
+      <EraserDialog open={eraser} onOpenChange={setEraser} targets={eraserTargets}
+        onApply={(t, img) => { update(t.id, { [t.side]: img }); toast.success("Gomma applicata"); }} />
 
       <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         <aside className="flex w-full shrink-0 flex-col border-r border-slate-800 bg-[#111827] lg:w-[440px] lg:overflow-y-auto">

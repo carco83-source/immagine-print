@@ -10,12 +10,7 @@ export const Controls = ({ p, set, items, update, remove, addFiles, info, onSave
   const ref = useRef(null);
   return (
     <>
-      <Section n={1} title="Immagini" right={
-        <label className="flex items-center gap-2 text-xs text-slate-400">
-          Fronte / Retro
-          <Switch data-testid="duplex-switch" checked={p.duplex} onCheckedChange={(v) => set({ duplex: v })} />
-        </label>
-      }>
+      <Section n={1} title="Immagini">
         <div className="space-y-3">
           {items.map((it, i) => (
             <ItemCard key={it.id} item={it} i={i} p={p} setP={set} onSave={onSaveTemplate} renderMini={renderMini} update={update} remove={remove} canRemove={items.length > 1} />

@@ -4,7 +4,7 @@ import { ImageDrop } from "./ImageDrop";
 import { NumField, FitSelect, Segmented } from "./Field";
 import { Switch } from "./ui/switch";
 import { PassportPresets, QuickFormats } from "./PassportPresets";
-import { capacity, tileSize, SHEETS } from "../lib/layout";
+import { capacity, tileSize } from "../lib/layout";
 import { TagToggle, TagText } from "./TagPanel";
 import { DecoPanel } from "./DecoPanel";
 
@@ -39,25 +39,6 @@ export const ItemCard = ({ item, i, p, setP, onSave, renderMini, update, remove,
           </div>
         )}
       </div>
-      {i === 0 && (
-        <div data-testid="sheet-format" className="mt-3 rounded-md border border-[#00A8E8]/25 bg-[#00A8E8]/5 p-2.5">
-          <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-[#00A8E8]">Formato foglio (tutto il lavoro)</span>
-          <Segmented testid="sheet" value={p.sheet} onChange={(v) => setP({ sheet: v })}
-            options={Object.entries(SHEETS).map(([k, s]) => ({ value: k, label: s.label, sub: s.desc }))} />
-          <div className="mt-2">
-            {p.sheet === "custom" ? (
-              <div data-testid="custom-sheet" className="grid grid-cols-2 gap-2">
-                <NumField testid="custom-w" label="Larghezza foglio" value={p.custom_w} min={2} step={0.5} onChange={(v) => setP({ custom_w: Math.min(100, v) })} />
-                <NumField testid="custom-h" label="Altezza foglio" value={p.custom_h} min={2} step={0.5} onChange={(v) => setP({ custom_h: Math.min(100, v) })} />
-                <p className="col-span-2 text-[10px] text-slate-500">Da 2 a 100 cm. Il file generato avrà esattamente questa misura.</p>
-              </div>
-            ) : (
-              <Segmented testid="orientation" value={p.orientation} onChange={(v) => setP({ orientation: v })}
-                options={[{ value: "portrait", label: "Verticale" }, { value: "landscape", label: "Orizzontale" }]} />
-            )}
-          </div>
-        </div>
-      )}
       <div className="mt-3">
         <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-slate-500">Forma</span>
         <Segmented testid={`${t}-shape`} value={item.shape} onChange={(v) => set({ shape: v })}
