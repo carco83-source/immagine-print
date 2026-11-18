@@ -64,10 +64,10 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply }) => {
   };
   const down = (e) => {
     e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) { /* synthetic events */ }
     const c = cv.current;
     hist.current.push(c.getContext("2d").getImageData(0, 0, c.width, c.height));
-    if (hist.current.length > 15) hist.current.shift();
+    if (hist.current.length > Math.max(3, Math.min(15, Math.floor(2e8 / (c.width * c.height * 4))))) hist.current.shift();
     setSteps(hist.current.length);
     last.current = null;
     stroke(e);
@@ -83,6 +83,14 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply }) => {
     if (d) cv.current.getContext("2d").putImageData(d, 0, 0);
     setSteps(hist.current.length);
   };
+  useEffect(() => {
+    if (!open) return;
+    const key = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.stopImmediatePropagation(); undoStroke(); }
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [open]);
   const apply = async () => {
     const blob = await new Promise((res) => cv.current.toBlob(res, "image/png"));
     const out = await loadImage(new File([blob], `gomma_${image.file.name.replace(/\.\w+$/, "")}.png`, { type: "image/png" }));

@@ -40,6 +40,8 @@
 - Editor immagine: ruota 90° sx/dx, specchia, capovolgi, raddrizza ±15° (zoom automatico senza angoli vuoti)
 - Duplica elemento (testo/forma) con stesso stile; Annulla/Ripeti globale (header + Ctrl+Z/Ctrl+Y, raggruppamento 400ms, lib/useHistory.js)
 - Foglio "Su misura" (sheet=custom, custom_w/custom_h 2–100 cm) al posto di 25×35; limite 160MP per PNG/JPG
+- Barra strumenti in alto (Toolbar.jsx): formato foglio + su misura, orientamento, Fronte/Retro, Gomma, Annulla/Ripeti
+- Gomma (EraserDialog.jsx): cancella/ripristina a pennello, dimensione, annulla tratto (Ctrl+Z), scelta immagine/lato, trasparente → bianco in stampa
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

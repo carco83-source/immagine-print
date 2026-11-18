@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of the new header toolbar and the eraser (Gomma) tool, plus regressions from moving the sheet format/duplex controls. Toolbar: every control is there and works (A4/A3/32x45/A5/custom; orientation buttons hidden in custom mode and replaced by inputs; 40x20 shows 'Su misura · 40 × 20 cm'; duplex switch shows the Fronte/Retro view toggle; undo/redo restore the sheet change). Eraser: checked by reading canvas pixels. Erasing makes pixels transparent (alpha 0), Ripristina restores them, Annulla tratto (disabled at start) undoes the last stroke, the size slider changes the brush (40->70), Applica shows the 'Gomma applicata' toast and the preview shows white, Annulla discards changes, and global undo/redo reverts and re-applies the erase. The empty state appears when no image is loaded. Multiple targets: the thumbnails 0-front, 0-back and 1-front appear and applying changed only the selected side. Export: PDF and PNG download; the erased band is pure white (255,255,255) in the 2480x3508 PNG. Mobile 390px: the toolbar scrolls horizontally (scrollWidth 685 vs 328, page width stays 390), the dialog fits the screen and real CDP touch drags erase correctly. One real bug found: pressing Ctrl+Z inside the eraser dialog triggers the app-wide undo.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "EraserDialog + App global keydown (App.js lines 51-60)", "issue": "Pressing Ctrl+Z while the eraser dialog is open runs the app-wide undo() instead of undoing the last stroke. Reproduced: upload an image, open Gomma, erase a stroke, press Ctrl+Z. The upload is undone, the dialog switches to 'Carica prima un'immagine' and the strokes are lost. Users will naturally press Ctrl+Z to undo a stroke.", "selector": "[data-testid='eraser-dialog']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Header on mobile (390px)", "issues": ["Gomma, Fronte/Retro and undo/redo sit off-screen in the scrollable toolbar and nothing shows they are there (no fade or scroll hint). Consider an edge fade, or putting Gomma first on small screens."]},
+      {"screen": "Header sheet-dims", "issues": ["Shows the internal key '32x45 · 45 × 32 cm' while the button label is '32×45' (inconsistent x vs ×). Minor."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Stop the global Ctrl+Z/Ctrl+Y handler when the eraser dialog is open: skip it in App.js when eraser===true, or add a keydown handler in EraserDialog that calls undoStroke() and stops the event.",
+    "Optional: 'Ripristina' redraws pixels from image.el, which is the image already erased by an earlier Applica, so parts erased in an earlier session cannot be restored. image.orig is stored but never used; consider restoring from orig.",
+    "Optional: getImageData snapshots of the whole image for up to 15 history steps can use a lot of memory on large photos (e.g. 6000x4000 = about 96MB per step, about 1.4GB). Consider fewer steps or a lower-resolution working canvas.",
+    "Optional: down() calls setPointerCapture without try/catch. Synthetic pointer events throw a runtime error; real touch and mouse input are fine."
+  ],
+  "critical_code_review_comments": [
+    "The eraser exports a PNG with alpha. The backend flattens alpha onto white (server.py around line 149); confirmed white in the PNG export.",
+    "The eraser rebuilds the image with loadImage instead of loadForPrint, which is fine, but the output is always PNG, so erased JPEG photos get much larger uploads.",
+    "Brush size is in screen pixels, so the effective brush in image pixels is about 2.5x bigger on mobile. That is acceptable UX."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "95%"},
+  "seed_data_creation": "None. Test images were generated with PIL in /tmp/er (red/blue/green 800x600 JPEGs with a yellow centre square).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "To verify erasing, read eraser-canvas pixels with getImageData (alpha 0 = erased). Use the add-images-input testid to add a second image. Export with duplex on and an item without a back correctly fails with a validation toast; turn duplex off to test export. For mobile touch, use CDP Emulation.setTouchEmulationEnabled plus Input.dispatchTouchEvent; synthetic PointerEvents make setPointerCapture throw."
+}

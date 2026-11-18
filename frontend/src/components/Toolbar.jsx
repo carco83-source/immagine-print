@@ -42,7 +42,7 @@ export const Toolbar = ({ p, set, undo, redo, canUndo, canRedo, onEraser }) => (
     </label>
     {sep}
     <button data-testid="eraser-btn" onClick={onEraser} title="Gomma: cancella parti dell'immagine"
-      className="flex shrink-0 items-center gap-1 rounded-md bg-[#E6007E] px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#c4006b]">
+      className="order-first flex shrink-0 items-center gap-1 rounded-md bg-[#E6007E] px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#c4006b] lg:order-none">
       <Eraser size={13} /> Gomma
     </button>
     {sep}

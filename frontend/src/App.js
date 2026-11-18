@@ -10,7 +10,7 @@ import { Toaster } from "./components/ui/sonner";
 import { Controls } from "./components/Controls";
 import { ExportBar } from "./components/ExportBar";
 import { SheetPreview } from "./components/SheetPreview";
-import { computePages } from "./lib/layout";
+import { computePages, SHEETS } from "./lib/layout";
 import { loadForPrint, loadImage } from "./lib/image";
 import { newTxt, customFontNames, restoreFonts } from "./lib/tag";
 import { canvasBlob } from "./lib/tag";
@@ -46,19 +46,19 @@ export default function App() {
   const [view, setView] = useState("front");
   const [pageIdx, setPageIdx] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [eraser, setEraser] = useState(false);
   const snap = useMemo(() => ({ p, items }), [p, items]);
   const { undo, redo, canUndo, canRedo } = useHistory(snap, (s) => { setP(s.p); setItems(s.items); });
   useEffect(() => {
     const key = (e) => {
-      if (!(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      if (eraser || !(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
       const k = e.key.toLowerCase();
       if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
       else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [undo, redo]);
-  const [eraser, setEraser] = useState(false);
+  }, [undo, redo, eraser]);
   const eraserTargets = useMemo(() => items.flatMap((it, i) => {
     const L = String.fromCharCode(65 + i);
     return [
@@ -188,7 +188,7 @@ export default function App() {
           <h1 className="hidden font-display text-lg font-bold tracking-tight sm:block">Impagina<span className="text-slate-500">Print</span></h1>
         </div>
         <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onEraser={() => setEraser(true)} />
-        <span data-testid="sheet-dims" className="hidden shrink-0 font-mono text-[11px] text-slate-400 md:inline">{p.sheet === "custom" ? "Su misura" : p.sheet} · {info.W} × {info.H} cm</span>
+        <span data-testid="sheet-dims" className="hidden shrink-0 font-mono text-[11px] text-slate-400 md:inline">{p.sheet === "custom" ? "Su misura" : SHEETS[p.sheet].label} · {info.W} × {info.H} cm</span>
       </header>
       <EraserDialog open={eraser} onOpenChange={setEraser} targets={eraserTargets}
         onApply={(t, img) => { update(t.id, { [t.side]: img }); toast.success("Gomma applicata"); }} />
