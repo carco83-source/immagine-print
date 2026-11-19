@@ -43,6 +43,7 @@
 - Barra strumenti in alto (Toolbar.jsx): formato foglio + su misura, orientamento, Fronte/Retro, Gomma, Annulla/Ripeti
 - Gomma (EraserDialog.jsx): cancella/ripristina a pennello, dimensione, annulla tratto (Ctrl+Z), scelta immagine/lato, trasparente → bianco in stampa
 - Formati rapidi spostati nella barra in alto (tendina FormatsMenu, applica a tutte le immagini e alle nuove finché attivo); rimossi dalle schede
+- Layout v2: barra in alto a tendine (Formati rapidi, Margini, Taglio e retro, Strumenti, Annulla/Ripeti); formato foglio + orientamento sotto il caricamento della prima immagine; riquadro di caricamento mostra solo l'immagine; anteprima quadrata con zoom 50–400% (Ctrl+rotellina); strumenti Gomma, Matita, Pennarello, Evidenziatore, Ripristina (dall'originale)
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

@@ -1,0 +1,46 @@
+{
+  "summary": "Frontend-only Playwright test at 1920x1080 and 390x844 of: the upload box showing only the image, sheet format controls under the first card, the grouped top toolbar (margins, cut/back, tools), the tools dialog (eraser, pencil, marker, highlighter, restore), the square preview with zoom, and regressions. Almost everything passes. One real functional bug: Ripristina cannot restore the original after an edit has been applied. Also a minor visual artifact from the Ripristina brush. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "EraserDialog restore (Ripristina)", "issue": "Restore paints from image.el, which is the current image. After an edit is applied (eraser-apply), the image is replaced by the edited PNG. If the dialog is reopened, Ripristina restores the already-edited pixels, so erased or drawn areas can never be brought back. Reproduced: erase, apply, reopen with tool-restore, stroke the same spot: the pixel stays [0,0,0,0]. Marker, apply, restore: the pixel stays magenta. The applied image carries orig (image.orig || image), but the dialog never uses it. Fix: in dab(), restore branch, use const src = (image.orig || image).el and drawImage(src, 0, 0). Check the dimensions still match if ImageEditor cropped after the original was stored.", "selector": "[data-testid=tool-restore], [data-testid=eraser-mode-restore]", "priority": "HIGH"},
+      {"component": "EraserDialog restore brush", "issue": "Each restore dab does clip, then clearRect, then drawImage with an anti-aliased clip. Edge pixels end up with alpha = c + old*(1-c)^2, which is below 1, so restoring over intact pixels leaves faint semi-transparent ring/dashed outlines. Measured: pixel at x=140 on the stroke edge had alpha 162. The checker pattern shows faintly along the stroke. Fix: drop clearRect and just drawImage the original inside the clip (source-over), or composite with 'copy' on an offscreen canvas.", "selector": "[data-testid=eraser-canvas]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Desktop left panel (2xl)", "issues": ["Cards use 2xl:grid-cols-2, so a single image card fills only half the width and the right half of the panel is empty."]},
+      {"screen": "Tools dialog (mobile)", "issues": ["When the dialog opens, the Gomma button gets the focus ring. It looks selected even when another tool (e.g. Pennarello) is the active one."]},
+      {"screen": "Mobile 390", "issues": ["The preview (square 390x390) sits at y about 1650, below all controls and the export bar. It is usable, but the user has to scroll far to see it."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "EraserDialog: make the restore mode draw from (image.orig || image).el so Ripristina really goes back to the original after edits have been applied (HIGH)",
+    "EraserDialog: remove clearRect in the restore dab to avoid semi-transparent ring artifacts (LOW)",
+    "Optional: stop the focus ring on Gomma when the dialog opens (e.g. onOpenAutoFocus preventDefault), and fix the half-empty left panel with a single card at 2xl"
+  ],
+  "critical_code_review_comments": [
+    "EraserDialog.jsx dab(): the restore branch uses image.el (the current image), not the original; see the bug above.",
+    "In the eraser, erased pixels are transparent. The mini preview shows them dark and the sheet preview shows them grey. Make sure the export flattens transparent pixels onto white (not verified in the PDF)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "~95% (1 functional bug in restore after apply)"},
+  "verified_passing": [
+    "item-0-front-mini-preview has 1 <img> and 0 svg",
+    "Only one sheet-format-box, inside item-0, still only one after adding item-1. sheet-A3/32x45/A5/A4 update sheet-dims (A3 29.7x42, 32x45, A5 14.8x21). Landscape gives 29.7x21. sheet-custom shows custom-sheet and hides orientation; custom-w=30 and custom-h=40 give 'Su misura · 30 × 40 cm'.",
+    "Left sections are 01 Immagini, 02 Modelli salvati, 03 Lavori salvati. No Impaginazione and no Taglio & Retro.",
+    "margins-menu-btn popover: margins-all-0 and 0.5 work, gap and margin-left edits stick",
+    "cut-menu-btn: duplex-switch shows flip-long/short and view-front/back buttons; cut-marks toggles; cut-color-E6007E sets #e6007e; undo/redo revert and re-apply it",
+    "tools-menu has 5 items. Each one preselects its mode with the right default size (40/4/18/36/40). Colour swatches and the colour input show only for drawing tools.",
+    "Pencil paints the selected colour. eraser-undo and Ctrl+Z revert the stroke to the original pixel. Highlighter is semi-transparent (green 30,120,60 becomes 30,112,39). Marker is opaque magenta. Eraser gives alpha 0 and restore brings it back within a session.",
+    "eraser-apply updates the image (marker pixels are in the applied image). Exported PDF stampa_A4_vert.pdf contains magenta pixels (13464 samples).",
+    "Preview main is 960x1024 at 1920x1080 (min(100vh-3.5rem, 50vw)). Zoom goes 50% to 400%; buttons disable at the limits; zoom-reset goes back to 100%. At 400% preview-scroll scrolls (3744x3824 inside 960x980). Ctrl+wheel goes +25% and -25%.",
+    "Pages 1/3, next and prev work; view-back/front switch",
+    "Mobile 390: no horizontal page overflow; toolbar scrolls (642 vs 328); formats menu applies Cartolina 15x10; margins popover fits (x 46-334); tools dialog fits the screen; preview is square 390x390"
+  ],
+  "seed_data_creation": "None. Test images were generated locally (/tmp/t1.png, /tmp/t2.png).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "To open a tool: click tools-menu-btn, wait 400ms, then click eraser-btn or tool-<k>. Read canvas pixels with getImageData on [data-testid=eraser-canvas]. Simulate a stroke with page.mouse down, move and up over the canvas bounding box. Repro for the restore bug: erase, eraser-apply, reopen tool-restore, stroke the same spot; the pixel stays transparent. Check the PDF with pypdf page.images and look for magenta pixels.",
+  "rca of the issue": "EraserDialog dab() restore branch: ctx.drawImage(image.el, 0, 0), where image is the target's current image. onApply stores the new image with orig: image.orig || image, but the dialog never reads image.orig, so after the first apply the restore source is the edited image itself."
+}

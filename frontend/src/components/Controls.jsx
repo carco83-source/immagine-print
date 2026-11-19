@@ -10,7 +10,7 @@ export const Controls = ({ p, set, items, update, remove, addFiles, info, onSave
   return (
     <>
       <Section n={1} title="Immagini">
-        <div className="grid items-start gap-3 2xl:grid-cols-2">
+        <div className={`grid items-start gap-3 ${items.length > 1 ? "2xl:grid-cols-2" : "max-w-xl"}`}>
           {items.map((it, i) => (
             <ItemCard key={it.id} item={it} i={i} p={p} setP={set} onSave={onSaveTemplate} update={update} remove={remove} canRemove={items.length > 1} />
           ))}

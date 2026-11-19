@@ -58,8 +58,8 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply, initialMode
       ctx.fill();
     } else {
       ctx.clip();
-      ctx.clearRect(x - rad, y - rad, rad * 2, rad * 2);
-      ctx.drawImage(image.el, 0, 0);
+      const o = image.orig;
+      ctx.drawImage(o && o.w === image.w && o.h === image.h ? o.el : image.el, 0, 0);
     }
     ctx.restore();
   };
@@ -122,7 +122,7 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply, initialMode
   const tool = (on) => `flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs transition-colors ${on ? "bg-[#E6007E] text-white" : "border border-slate-700 text-slate-300 hover:border-[#E6007E]"}`;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-testid="eraser-dialog" className="max-w-4xl border-slate-800 bg-[#111827] text-slate-100">
+      <DialogContent data-testid="eraser-dialog" onOpenAutoFocus={(e) => e.preventDefault()} className="max-w-4xl border-slate-800 bg-[#111827] text-slate-100">
         <DialogHeader>
           <DialogTitle className="font-display">Strumenti immagine</DialogTitle>
           <DialogDescription className="text-xs text-slate-400">Gomma per cancellare, Matita, Pennarello ed Evidenziatore per disegnare, Ripristina per riportare l'originale.</DialogDescription>
