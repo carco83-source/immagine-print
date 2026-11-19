@@ -10,7 +10,7 @@ const MiniNum = ({ testid, value, onChange }) => (
     className="w-14 rounded-md border border-slate-700 bg-[#0B0F17] px-1.5 py-1 font-mono text-[11px] text-slate-100 outline-none focus:border-[#00A8E8]" />
 );
 
-export const Toolbar = ({ p, set, undo, redo, canUndo, canRedo, onEraser }) => (
+export const Toolbar = ({ p, set, undo, redo, canUndo, canRedo, onEraser, formats }) => (
   <div data-testid="toolbar" className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 py-1">
     <div data-testid="sheet-format" className="flex shrink-0 rounded-md border border-slate-800 bg-[#0B0F17] p-0.5">
       {Object.entries(SHEETS).map(([k, s]) => (
@@ -35,6 +35,8 @@ export const Toolbar = ({ p, set, undo, redo, canUndo, canRedo, onEraser }) => (
         ))}
       </div>
     )}
+    {sep}
+    {formats}
     {sep}
     <label className="flex shrink-0 cursor-pointer items-center gap-2 text-[11px] text-slate-300">
       Fronte/Retro

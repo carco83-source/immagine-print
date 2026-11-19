@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useHistory } from "./lib/useHistory";
 import { Toolbar } from "./components/Toolbar";
 import { EraserDialog } from "./components/EraserDialog";
+import { FormatsMenu } from "./components/PassportPresets";
 import "@/App.css";
 import axios from "axios";
 import { toast } from "sonner";
@@ -29,6 +30,7 @@ const DEFAULTS = {
 
 let uid = 0;
 const newItem = (front = null) => ({ id: ++uid, front, back: null, copies: 1, width: 9.5, height: 13.5, fit: "cover", shape: "rect", outline: true, tag: false, frontTxt: newTxt({ pos: "left", on: false }), backTxt: newTxt(), deco: newDeco() });
+const fmtPatch = (f) => (!f ? {} : f.id === "tag" ? { tag: true, width: f.w, height: f.h, shape: "rect" } : { tag: false, width: f.w, height: f.h });
 const thumbOf = (img) => {
   const cv = document.createElement("canvas");
   const k = 120 / Math.max(img.w, img.h);
@@ -69,11 +71,20 @@ export default function App() {
   const set = (patch) => setP((s) => ({ ...s, ...patch }));
   const update = (id, patch) => setItems((s) => s.map((it) => (it.id === id ? { ...it, ...patch } : it)));
   const remove = (id) => setItems((s) => s.filter((it) => it.id !== id));
+  const [fmt, setFmt] = useState(null);
+  const pickFormat = (f) => {
+    const next = f.id === "free" ? null : f;
+    setFmt(next);
+    if (!next) return setItems((s) => s.map((it) => ({ ...it, tag: false })));
+    setItems((s) => s.map((it) => ({ ...it, ...fmtPatch(next) })));
+    if (next.id === "tag") set({ duplex: true });
+    toast.success(`${f.label}: applicato a tutte le immagini`);
+  };
   const addFiles = async (files) => {
     const imgs = await Promise.all(files.filter((f) => f.type.startsWith("image/")).map(loadForPrint));
     if (imgs.some((i) => i.op === "bg")) toast.success("Sfondo a quadretti/trasparente sostituito con bianco");
     if (!imgs.length) return;
-    const fresh = imgs.map((img) => newItem(img));
+    const fresh = imgs.map((img) => ({ ...newItem(img), ...fmtPatch(fmt) }));
     setItems((s) => (s.length === 1 && !s[0].front ? fresh : [...s, ...fresh]));
   };
 
@@ -187,7 +198,7 @@ export default function App() {
           </div>
           <h1 className="hidden font-display text-lg font-bold tracking-tight sm:block">Impagina<span className="text-slate-500">Print</span></h1>
         </div>
-        <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onEraser={() => setEraser(true)} />
+        <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onEraser={() => setEraser(true)} formats={<FormatsMenu current={fmt && items.every((it) => it.width === fmt.w && it.height === fmt.h) ? fmt.id : null} onPick={pickFormat} />} />
         <span data-testid="sheet-dims" className="hidden shrink-0 font-mono text-[11px] text-slate-400 md:inline">{p.sheet === "custom" ? "Su misura" : SHEETS[p.sheet].label} · {info.W} × {info.H} cm</span>
       </header>
       <EraserDialog open={eraser} onOpenChange={setEraser} targets={eraserTargets}

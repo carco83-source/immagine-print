@@ -1,19 +1,20 @@
-import { useState } from "react";
-import { Info, IdCard, LayoutTemplate } from "lucide-react";
+import { Info, LayoutTemplate, ChevronDown, Check } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
+import { TAG_W, TAG_H } from "../lib/tag";
 
-const PASSPORT = [
-  { id: "foto", label: "CIE · Passaporto · Patente", w: 3.5, h: 4.5, note: "35×45 mm · standard ICAO · volto 70–80% · min 400 dpi" },
-];
-
+const TAG = { id: "tag", label: "Biglietto bomboniera", w: TAG_W, h: TAG_H, note: "90×25 · fronte/retro" };
+const PASSPORT = [{ id: "foto", label: "Fototessera CIE · Passaporto · Patente", w: 3.5, h: 4.5, note: "35×45" }];
 const QUICK = [
-  { id: "bv", label: "Biglietto visita", w: 8.5, h: 5.5, note: "85×55 mm" },
-  { id: "cart", label: "Cartolina", w: 15, h: 10, note: "150×100 mm" },
-  { id: "a6", label: "Cartolina A6", w: 14.8, h: 10.5, note: "148×105 mm" },
-  { id: "inv", label: "Invito", w: 12, h: 17, note: "120×170 mm" },
-  { id: "invq", label: "Invito quadro", w: 15, h: 15, note: "150×150 mm" },
-  { id: "dl", label: "Invito DL", w: 21, h: 9.9, note: "210×99 mm" },
+  { id: "bv", label: "Biglietto visita", w: 8.5, h: 5.5 },
+  { id: "cart", label: "Cartolina", w: 15, h: 10 },
+  { id: "a6", label: "Cartolina A6", w: 14.8, h: 10.5 },
+  { id: "inv", label: "Invito", w: 12, h: 17 },
+  { id: "invq", label: "Invito quadro", w: 15, h: 15 },
+  { id: "dl", label: "Invito DL", w: 21, h: 9.9 },
 ];
+const FREE = { id: "free", label: "Misura libera (nessun formato)", note: "–" };
+const ALL = [TAG, ...PASSPORT, ...QUICK];
 
 const RULES = [
   ["Recente", "La foto non deve avere più di 6 mesi."],
@@ -26,12 +27,12 @@ const RULES = [
 const RulesPopover = ({ testid }) => (
   <Popover>
     <PopoverTrigger asChild>
-      <button data-testid={`${testid}-info-btn`} className="rounded-full p-0.5 text-[#00A8E8] transition-colors hover:bg-[#00A8E8]/15" title="Regole fototessera">
-        <Info size={13} />
+      <button data-testid={`${testid}-info-btn`} className="rounded-full p-1 text-[#00A8E8] transition-colors hover:bg-[#00A8E8]/15" title="Regole fototessera">
+        <Info size={14} />
       </button>
     </PopoverTrigger>
     <PopoverContent data-testid={`${testid}-rules`} className="w-80 border-slate-700 bg-[#111827] p-4 text-slate-200">
-      <h3 className="mb-1 text-sm font-semibold">Regole generali (Standard ICAO)</h3>
+      <h3 className="mb-1 text-sm font-semibold">Regole fototessera (Standard ICAO)</h3>
       <p className="mb-2 text-[10px] text-slate-500">Solo indicative: la generazione funziona comunque.</p>
       <ul className="mb-3 space-y-0.5 font-mono text-[10px] text-slate-400">
         <li><span className="text-slate-200">CIE, Passaporto, Patente</span> — 35×45 mm, volto 70–80%, min 400 dpi</li>
@@ -47,36 +48,43 @@ const RulesPopover = ({ testid }) => (
   </Popover>
 );
 
-const PresetGroup = ({ testid, title, icon: Icon, presets, cols, current, onApply, extra }) => {
-  const [sel, setSel] = useState(null);
+const mm = (f) => `${Math.round(f.w * 10)}×${Math.round(f.h * 10)}`;
+const Row = ({ f, onPick, active }) => (
+  <DropdownMenuItem data-testid={`format-${f.id}`} onSelect={() => onPick(f)}
+    className={`flex cursor-pointer items-center justify-between gap-6 text-xs focus:bg-slate-800 focus:text-white ${active ? "text-[#00A8E8]" : "text-slate-200"}`}>
+    <span className="flex items-center gap-2">{active ? <Check size={12} /> : <span className="w-3" />}{f.label}</span>
+    <span className="font-mono text-[10px] text-slate-500">{f.note || mm(f)}</span>
+  </DropdownMenuItem>
+);
+
+// Global quick-size dropdown for the top toolbar; applies the chosen size to every image.
+export const FormatsMenu = ({ current, onPick }) => {
+  const label = ALL.find((f) => f.id === current)?.label;
+  const head = "px-2 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-slate-500";
   return (
-    <div data-testid={testid} className="mt-3">
-      <div className="mb-1.5 flex items-center gap-1.5">
-        <Icon size={12} className="text-slate-500" />
-        <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500">{title}</span>
-        {extra}
-      </div>
-      <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
-        {presets.map((p) => {
-          const active = sel === p.id && current[0] === p.w && current[1] === p.h;
-          return (
-            <button key={p.id} data-testid={`${testid}-${p.id}`} onClick={() => { setSel(p.id); onApply(p.w, p.h); }} title={p.note}
-              className={`rounded-[4px] border px-1 py-1.5 text-[10px] leading-tight transition-colors ${active ? "border-[#00A8E8] bg-[#00A8E8]/15 text-white" : "border-slate-800 text-slate-400 hover:border-slate-500 hover:text-slate-100"}`}>
-              {p.label}
-              <span className="block font-mono text-[9px] text-slate-500">{Math.round(p.w * 10)}×{Math.round(p.h * 10)}</span>
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex shrink-0 items-center gap-0.5">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button data-testid="formats-menu-btn"
+            className="flex items-center gap-1.5 rounded-md border border-[#FFD100]/40 bg-[#FFD100]/5 px-2.5 py-1.5 text-[11px] text-slate-100 transition-colors hover:border-[#FFD100]">
+            <LayoutTemplate size={13} className="text-[#FFD100]" />
+            <span className="max-w-[130px] truncate">{label || "Formati rapidi"}</span>
+            <ChevronDown size={12} className="text-slate-400" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent data-testid="formats-menu" align="start" className="w-80 border-slate-700 bg-[#111827] text-slate-200">
+          <div className={head}>Speciali</div>
+          <Row f={TAG} onPick={onPick} active={current === TAG.id} />
+          <Row f={PASSPORT[0]} onPick={onPick} active={current === "foto"} />
+          <DropdownMenuSeparator className="bg-slate-800" />
+          <div className={head}>Biglietti, cartoline, inviti</div>
+          {QUICK.map((f) => <Row key={f.id} f={f} onPick={onPick} active={current === f.id} />)}
+          <DropdownMenuSeparator className="bg-slate-800" />
+          <Row f={FREE} onPick={onPick} active={false} />
+          <p className="px-2 pb-1.5 pt-1 text-[10px] text-slate-500">Si applica a tutte le immagini e a quelle che aggiungerai.</p>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <RulesPopover testid="passport" />
     </div>
   );
 };
-
-export const PassportPresets = ({ testid, current, onApply }) => (
-  <PresetGroup testid={testid} title="Fototessera documenti" icon={IdCard} presets={PASSPORT} cols={1}
-    current={current} onApply={onApply} extra={<RulesPopover testid={testid} />} />
-);
-
-export const QuickFormats = ({ testid, current, onApply }) => (
-  <PresetGroup testid={testid} title="Biglietti, cartoline, inviti" icon={LayoutTemplate} presets={QUICK} cols={3} current={current} onApply={onApply} />
-);
