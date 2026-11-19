@@ -4,14 +4,14 @@ const FIELDS = [["margin_top", "Sup."], ["margin_bottom", "Inf."], ["margin_left
 
 // Bottom strip under the preview: sheet measures + margins and spacing.
 export const MarginsBar = ({ p, set, info }) => (
-  <div data-testid="margins-bar" className="flex items-end gap-3 overflow-x-auto border-t border-slate-800 bg-[#111827] px-4 py-2.5">
-    <div className="shrink-0 pb-1">
+  <div data-testid="margins-bar" className="flex flex-wrap items-end gap-2 border-b border-slate-800 bg-[#111827] px-4 py-3 lg:flex-nowrap lg:gap-3 lg:overflow-x-auto lg:border-b-0 lg:border-t lg:py-2.5">
+    <div className="w-full shrink-0 pb-1 lg:w-auto">
       <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-500">Misure foglio</span>
       <span data-testid="sheet-measures" className="font-mono text-xs text-slate-200">{info.W} × {info.H} cm</span>
     </div>
-    <span className="h-8 w-px shrink-0 bg-slate-800" />
+    <span className="hidden h-8 w-px shrink-0 bg-slate-800 lg:block" />
     {FIELDS.map(([k, l]) => (
-      <div key={k} className="w-[96px] shrink-0">
+      <div key={k} className="w-[calc(33.33%-6px)] shrink-0 lg:w-[96px]">
         <NumField label={k === "gap" ? l : `Margine ${l}`} value={p[k]} onChange={(v) => set({ [k]: v })} testid={`${k.replace("_", "-")}-input`} />
       </div>
     ))}
