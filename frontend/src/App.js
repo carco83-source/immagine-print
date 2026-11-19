@@ -237,7 +237,7 @@ export default function App() {
           {!desktop && <div className="h-32" />}
         </aside>
 
-        <main className={`workbench sticky top-0 z-20 order-1 flex ${mini ? "h-auto pb-3" : "h-[40vh]"} w-full shrink-0 flex-col overflow-hidden border-b border-slate-800 lg:static lg:order-2 lg:h-auto lg:flex-1 lg:border-b-0`}>
+        <main className={`workbench sticky top-0 z-20 order-1 flex ${mini && !desktop ? "h-auto pb-3" : "h-[40vh]"} w-full shrink-0 flex-col overflow-hidden border-b border-slate-800 lg:static lg:order-2 lg:h-auto lg:flex-1 lg:border-b-0`}>
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
             <div className="flex items-center gap-2">
               <span className="font-mono text-[11px] uppercase tracking-widest text-slate-500">Anteprima</span>

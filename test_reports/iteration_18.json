@@ -1,0 +1,39 @@
+{
+  "summary": "Frontend-only Playwright test of the smartphone layout fix at 390x844, plus a desktop 1920x1080 regression check and live resizing. All 8 requested features work, with no page errors. Found one minor bug: if the preview is collapsed on mobile and the window is then widened to desktop, the desktop layout gets 12px of extra bottom padding (pb-3).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "App.js main.workbench", "issue": "The class string is `${mini ? 'h-auto pb-3' : 'h-[40vh]'}`, so pb-3 is applied on desktop too when mini=true. Steps: on mobile tap Riduci, then widen to 1920. The export bar moves up 12px (export-btn y 1017 instead of 1029) and a dark strip shows under it. Fix: use `mini && !desktop`, or add lg:pb-0.", "selector": "main.workbench", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile 390x844", "issues": [
+        "The cut-menu popover reaches the right edge of the screen (x 102-390) with no gap. Add collisionPadding of about 8px.",
+        "At rest the options area is only about 340px tall (y 393-733): header 56 + preview 337 at the top, fixed export bar 111 at the bottom. Usable, and Riduci helps."
+      ]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["LOW: in App.js, apply 'h-auto pb-3' only when mini && !desktop (or add lg:pb-0) so desktop does not get stray padding after a resize", "Optional: collisionPadding on the mobile popovers"],
+  "critical_code_review_comments": [
+    "The ExportBar root still has no data-testid (e.g. export-bar). The mobile fixed wrapper has none either.",
+    "useDesktop reads window.matchMedia in the useState initialiser. Fine for this client-only app (CRA)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of requested features; 1 low-priority edge-case bug"},
+  "verified_passing": [
+    "Mobile: main is sticky at y=56, height 337px (40vh). It shows Anteprima, preview-toggle-btn 'Riduci' and the zoom out/reset/in buttons. After scrolling the options container to the bottom (scrollTop 2779), main stays at y=56.",
+    "Toggle: preview-scroll becomes hidden, the button reads 'Mostra' and main shrinks to 57px. Tapping again shows the sheet and the button reads 'Riduci'.",
+    "The export bar is position:fixed at the bottom (y 733-844, two rows: format-pdf/png/jpg + dpi-select, then save-work-btn + export-btn). It stays in place while scrolling. The last option block ends at 715, above the bar top at 733, so nothing is hidden (h-32 spacer).",
+    "margins-bar sits inside the options after the toolbar. It is a 3-column wrapping grid with no clipping (scrollWidth = clientWidth = 389). Inputs are at x 17-344. margin-top and margin-left update the preview. margins-all-0.5 sets all four margins to 0.5 and shows its active state.",
+    "The toolbar fits in 2 rows with no overflow. The formats, cut and tools menus all open within the 390px width.",
+    "Uploading 2 PIL images into item-0-front-input (multiple) creates item-0 and item-1 and shows a toast. Both appear in the preview. Export downloads stampa_A4_vert.pdf (1 A4 page, 2 images, checked with pypdf).",
+    "Desktop 1920: options-sidebar x=0, w=480. main x=480, w=1440. preview-scroll, then margins-bar (y 937), then export-btn (y 1029), all inside main. preview-toggle-btn is not rendered. There is no fixed bar.",
+    "Each testid (margins-bar, export-btn) appears exactly once in the DOM at both sizes.",
+    "Resizing 1920, then 390, then 1920 without a reload switches the layout correctly. The preview is visible on desktop even if it was collapsed on mobile."
+  ],
+  "seed_data_creation": "None. Used local /tmp/m1.png and /tmp/m2.png made with PIL.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "On mobile the scroll container is the parent of aside[data-testid=options-sidebar]. main.workbench is sticky (order-1). The export bar is wrapped in div.fixed.inset-x-0.bottom-0 on mobile only. useDesktop uses (min-width:1024px)."
+}

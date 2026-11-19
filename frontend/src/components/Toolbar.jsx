@@ -14,7 +14,7 @@ const Menu = ({ testid, icon: Icon, label, color, children }) => (
         <Icon size={13} style={{ color }} /> {label} <ChevronDown size={12} className="text-slate-400" />
       </button>
     </PopoverTrigger>
-    <PopoverContent data-testid={`${testid}-panel`} align="start" className={panel}>{children}</PopoverContent>
+    <PopoverContent data-testid={`${testid}-panel`} align="start" collisionPadding={8} className={panel}>{children}</PopoverContent>
   </Popover>
 );
 
