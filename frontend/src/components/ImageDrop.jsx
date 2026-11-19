@@ -4,7 +4,7 @@ import { ImagePlus, X, Pencil, RefreshCw } from "lucide-react";
 import { loadForPrint } from "../lib/image";
 import { ImageEditor } from "./ImageEditor";
 
-export const ImageDrop = ({ label, image, onChange, testid, accent, aspect, preview }) => {
+export const ImageDrop = ({ label, image, onChange, testid, accent, aspect }) => {
   const ref = useRef(null);
   const [editing, setEditing] = useState(false);
   const handle = async (file) => {
@@ -45,7 +45,9 @@ export const ImageDrop = ({ label, image, onChange, testid, accent, aspect, prev
       {badge}
       {image ? (
         <>
-          <div data-testid={`${testid}-mini-preview`} className="flex h-full w-full items-center justify-center p-2 pb-11 pt-7">{preview}</div>
+          <div data-testid={`${testid}-mini-preview`} className="flex h-full w-full items-center justify-center p-2 pb-11 pt-7">
+            <img src={image.url} alt="" className="max-h-full max-w-full rounded-sm object-contain" />
+          </div>
           <span data-testid={`${testid}-info`} className="absolute right-2 top-2 font-mono text-[9px] text-slate-500">{image.w}×{image.h}px</span>
           <div className="absolute bottom-1.5 left-1.5 right-1.5 z-10 flex items-center justify-between gap-1">
             <button data-testid={`${testid}-edit`} onClick={() => setEditing(true)} title="Modifica (ritaglia, colori, contrasto)"

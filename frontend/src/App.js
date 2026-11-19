@@ -6,7 +6,7 @@ import { FormatsMenu } from "./components/PassportPresets";
 import "@/App.css";
 import axios from "axios";
 import { toast } from "sonner";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 import { Toaster } from "./components/ui/sonner";
 import { Controls } from "./components/Controls";
 import { ExportBar } from "./components/ExportBar";
@@ -48,7 +48,8 @@ export default function App() {
   const [view, setView] = useState("front");
   const [pageIdx, setPageIdx] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [eraser, setEraser] = useState(false);
+  const [eraser, setEraser] = useState(null);
+  const [zoom, setZoom] = useState(1);
   const snap = useMemo(() => ({ p, items }), [p, items]);
   const { undo, redo, canUndo, canRedo } = useHistory(snap, (s) => { setP(s.p); setItems(s.items); });
   useEffect(() => {
@@ -148,10 +149,7 @@ export default function App() {
   const page = Math.min(pageIdx, Math.max(0, info.pages.length - 1));
   const showBack = p.duplex && view === "back";
   const tagUrls = useTagPreviews(cleanItems, clean);
-  const renderMini = (side, i) => {
-    const pg = Math.max(0, info.pages.findIndex((pp) => pp.some((t) => t.idx === i)));
-    return <SheetPreview info={info} page={info.pages[pg] || []} p={clean} items={items} side={side} tagUrls={tagUrls} uid={`mini-${i}`} />;
-  };
+  const zoomBy = (d) => setZoom((z) => Math.min(4, Math.max(0.5, +(z + d).toFixed(2))));
 
   const onExport = async () => {
     if (items.some((it) => !it.front && !hasDeco(it, "front"))) return toast.error("Carica il fronte di ogni immagine (o aggiungi sfondo/testo)");
@@ -199,21 +197,21 @@ export default function App() {
           </div>
           <h1 className="hidden font-display text-lg font-bold tracking-tight sm:block">Impagina<span className="text-slate-500">Print</span></h1>
         </div>
-        <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onEraser={() => setEraser(true)} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
+        <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onTool={setEraser} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
         <span data-testid="sheet-dims" className="hidden shrink-0 font-mono text-[11px] text-slate-400 md:inline">{p.sheet === "custom" ? "Su misura" : SHEETS[p.sheet].label} · {info.W} × {info.H} cm</span>
       </header>
-      <EraserDialog open={eraser} onOpenChange={setEraser} targets={eraserTargets}
-        onApply={(t, img) => { update(t.id, { [t.side]: img }); toast.success("Gomma applicata"); }} />
+      <EraserDialog open={!!eraser} onOpenChange={(o) => !o && setEraser(null)} initialMode={eraser || "erase"} targets={eraserTargets}
+        onApply={(t, img) => { update(t.id, { [t.side]: img }); toast.success("Modifica applicata"); }} />
 
       <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-        <aside className="flex w-full shrink-0 flex-col border-r border-slate-800 bg-[#111827] lg:w-[440px] lg:overflow-y-auto">
-          <Controls {...{ p, set, items, update, remove, addFiles, info, onSaveTemplate, onUseTemplate, tplVersion, renderMini, onOpenWork }} />
+        <aside className="flex w-full min-w-0 flex-col border-r border-slate-800 bg-[#111827] lg:flex-1 lg:overflow-y-auto">
+          <Controls {...{ p, set, items, update, remove, addFiles, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
           <ExportBar p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={!items.some((it) => it.front || hasDeco(it, "front"))} />
         </aside>
 
-        <main className="workbench relative flex flex-1 flex-col overflow-hidden">
-          <div className="flex items-center justify-between gap-4 px-8 pt-6">
-            <div className="flex items-center gap-3">
+        <main className="workbench relative flex aspect-square w-full shrink-0 flex-col overflow-hidden lg:aspect-auto lg:w-[min(calc(100vh-3.5rem),50vw)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
+            <div className="flex items-center gap-2">
               <span className="font-mono text-[11px] uppercase tracking-widest text-slate-500">Anteprima</span>
               {info.pages.length > 1 && (
                 <div className="flex items-center gap-1 rounded-md border border-slate-800 bg-[#111827] p-1">
@@ -223,18 +221,27 @@ export default function App() {
                 </div>
               )}
             </div>
+            <div data-testid="zoom-controls" className="flex items-center gap-0.5 rounded-md border border-slate-800 bg-[#111827] p-1">
+              <button data-testid="zoom-out-btn" onClick={() => zoomBy(-0.25)} disabled={zoom <= 0.5} className="p-1 text-slate-400 hover:text-white disabled:opacity-30"><ZoomOut size={14} /></button>
+              <button data-testid="zoom-reset-btn" onClick={() => setZoom(1)} title="Adatta" className="w-12 font-mono text-[11px] text-slate-300 hover:text-white">{Math.round(zoom * 100)}%</button>
+              <button data-testid="zoom-in-btn" onClick={() => zoomBy(0.25)} disabled={zoom >= 4} className="p-1 text-slate-400 hover:text-white disabled:opacity-30"><ZoomIn size={14} /></button>
+            </div>
             {p.duplex && (
               <div className="flex rounded-md border border-slate-800 bg-[#111827] p-1">
                 {[["front", "Fronte", "#2563EB"], ["back", "Retro", "#9333EA"]].map(([v, l, c]) => (
                   <button key={v} data-testid={`view-${v}-btn`} onClick={() => setView(v)}
-                    className={`rounded-[4px] px-4 py-1.5 text-xs font-medium transition-colors ${view === v ? "text-white" : "text-slate-400 hover:text-slate-100"}`}
+                    className={`rounded-[4px] px-3 py-1 text-xs font-medium transition-colors ${view === v ? "text-white" : "text-slate-400 hover:text-slate-100"}`}
                     style={view === v ? { background: c } : undefined}>{l}</button>
                 ))}
               </div>
             )}
           </div>
-          <div key={`${p.sheet}${p.orientation}${showBack}${page}`} className="sheet-enter flex min-h-[420px] flex-1 items-center justify-center p-8 lg:p-12">
-            <SheetPreview info={info} page={info.pages[page] || []} p={clean} items={items} side={showBack ? "back" : "front"} tagUrls={tagUrls} />
+          <div data-testid="preview-scroll" className="min-h-0 flex-1 overflow-auto p-4"
+            onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); zoomBy(e.deltaY < 0 ? 0.25 : -0.25); } }}>
+            <div key={`${p.sheet}${p.orientation}${showBack}${page}`} className="sheet-enter mx-auto flex items-center justify-center"
+              style={{ height: `${zoom * 100}%`, width: zoom > 1 ? `${zoom * 100}%` : "100%" }}>
+              <SheetPreview info={info} page={info.pages[page] || []} p={clean} items={items} side={showBack ? "back" : "front"} tagUrls={tagUrls} />
+            </div>
           </div>
           {info.unfit > 0 && (
             <div data-testid="no-fit-warning" className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs text-amber-300">

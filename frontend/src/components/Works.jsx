@@ -15,7 +15,7 @@ export const Works = ({ version, onOpen }) => {
     refresh();
   };
   return (
-    <Section n={5} title="Lavori salvati">
+    <Section n={3} title="Lavori salvati">
       {!list.length && <p data-testid="works-empty" className="text-xs text-slate-500">Nessun lavoro salvato. Premi «Salva» in basso per conservare il lavoro attuale.</p>}
       <div className="space-y-2">
         {list.map((w) => (

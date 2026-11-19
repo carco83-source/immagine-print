@@ -1,32 +1,39 @@
 import { useEffect, useRef, useState } from "react";
-import { Eraser, Brush, Undo2, Check } from "lucide-react";
+import { Undo2, Check } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
 import { Slider } from "./ui/slider";
 import { loadImage } from "../lib/image";
+import { TOOLS } from "./Toolbar";
 
 const CHECKER = "repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 16px 16px";
+const DRAW = { pencil: { size: 4, alpha: 1 }, marker: { size: 18, alpha: 1 }, highlight: { size: 36, alpha: 0.35 } };
+const SIZES = { erase: 40, restore: 40, ...Object.fromEntries(Object.entries(DRAW).map(([k, v]) => [k, v.size])) };
+const COLORS = ["#000000", "#FFFFFF", "#E6007E", "#00A8E8", "#FFD100", "#16A34A"];
 
-// Paints transparency (eraser) or the original pixels back (restore) onto a canvas copy of the image.
-export const EraserDialog = ({ open, onOpenChange, targets, onApply }) => {
+// Eraser, restore and drawing tools (pencil, marker, highlighter) painted onto a canvas copy of the image.
+export const EraserDialog = ({ open, onOpenChange, targets, onApply, initialMode = "erase" }) => {
   const [key, setKey] = useState(null);
-  const [mode, setMode] = useState("erase");
+  const [mode, setModeRaw] = useState("erase");
   const [size, setSize] = useState(40);
+  const [color, setColor] = useState("#E6007E");
   const [cursor, setCursor] = useState(null);
   const [steps, setSteps] = useState(0);
   const cv = useRef(null);
+  const ov = useRef(null);
   const hist = useRef([]);
   const last = useRef(null);
   const target = targets.find((t) => t.key === key) || targets[0];
   const image = target?.image;
+  const draw = DRAW[mode];
+  const setMode = (m) => { setModeRaw(m); setSize(SIZES[m]); };
 
-  useEffect(() => { if (open) setKey((k) => (targets.some((t) => t.key === k) ? k : targets[0]?.key)); }, [open, targets]);
+  useEffect(() => { if (open) { setKey((k) => (targets.some((t) => t.key === k) ? k : targets[0]?.key)); setMode(initialMode); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!open || !image) return;
     const id = requestAnimationFrame(() => {
       const c = cv.current;
       if (!c) return;
-      c.width = image.w;
-      c.height = image.h;
+      [c, ov.current].forEach((x) => { x.width = image.w; x.height = image.h; });
       c.getContext("2d").drawImage(image.el, 0, 0);
       hist.current = [];
       setSteps(0);
@@ -43,7 +50,10 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply }) => {
     ctx.save();
     ctx.beginPath();
     ctx.arc(x, y, rad, 0, Math.PI * 2);
-    if (mode === "erase") {
+    if (draw) {
+      ctx.fillStyle = color;
+      ctx.fill();
+    } else if (mode === "erase") {
       ctx.globalCompositeOperation = "destination-out";
       ctx.fill();
     } else {
@@ -54,11 +64,11 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply }) => {
     ctx.restore();
   };
   const stroke = (e) => {
-    const ctx = cv.current.getContext("2d");
+    const ctx = (draw ? ov : cv).current.getContext("2d");
     const [x, y] = pt(e);
     const rad = (size / 2) * scale();
     const [lx, ly] = last.current || [x, y];
-    const n = Math.max(1, Math.ceil(Math.hypot(x - lx, y - ly) / (rad / 3)));
+    const n = Math.max(1, Math.ceil(Math.hypot(x - lx, y - ly) / Math.max(0.5, rad / 3)));
     for (let i = 1; i <= n; i++) dab(ctx, lx + ((x - lx) * i) / n, ly + ((y - ly) * i) / n, rad);
     last.current = [x, y];
   };
@@ -77,7 +87,18 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply }) => {
     setCursor([e.clientX - r.left, e.clientY - r.top]);
     if (e.buttons & 1 || e.pointerType === "touch") { if (last.current) stroke(e); }
   };
-  const up = () => { last.current = null; };
+  const up = () => {
+    if (last.current && draw) {
+      const ctx = cv.current.getContext("2d");
+      ctx.save();
+      ctx.globalAlpha = draw.alpha;
+      if (mode === "highlight") ctx.globalCompositeOperation = "multiply";
+      ctx.drawImage(ov.current, 0, 0);
+      ctx.restore();
+      ov.current.getContext("2d").clearRect(0, 0, ov.current.width, ov.current.height);
+    }
+    last.current = null;
+  };
   const undoStroke = () => {
     const d = hist.current.pop();
     if (d) cv.current.getContext("2d").putImageData(d, 0, 0);
@@ -93,7 +114,7 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply }) => {
   }, [open]);
   const apply = async () => {
     const blob = await new Promise((res) => cv.current.toBlob(res, "image/png"));
-    const out = await loadImage(new File([blob], `gomma_${image.file.name.replace(/\.\w+$/, "")}.png`, { type: "image/png" }));
+    const out = await loadImage(new File([blob], `modifica_${image.file.name.replace(/\.\w+$/, "")}.png`, { type: "image/png" }));
     onApply(target, { ...out, orig: image.orig || image });
     onOpenChange(false);
   };
@@ -103,8 +124,8 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply }) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-testid="eraser-dialog" className="max-w-4xl border-slate-800 bg-[#111827] text-slate-100">
         <DialogHeader>
-          <DialogTitle className="font-display">Gomma</DialogTitle>
-          <DialogDescription className="text-xs text-slate-400">Passa sopra le parti da eliminare. «Ripristina» riporta indietro le parti cancellate per errore.</DialogDescription>
+          <DialogTitle className="font-display">Strumenti immagine</DialogTitle>
+          <DialogDescription className="text-xs text-slate-400">Gomma per cancellare, Matita, Pennarello ed Evidenziatore per disegnare, Ripristina per riportare l'originale.</DialogDescription>
         </DialogHeader>
         {!image ? (
           <p data-testid="eraser-empty" className="py-10 text-center text-sm text-slate-400">Carica prima un'immagine.</p>
@@ -122,22 +143,36 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply }) => {
               </div>
             )}
             <div className="flex flex-wrap items-center gap-2">
-              <button data-testid="eraser-mode-erase" onClick={() => setMode("erase")} className={tool(mode === "erase")}><Eraser size={13} /> Gomma</button>
-              <button data-testid="eraser-mode-restore" onClick={() => setMode("restore")} className={tool(mode === "restore")}><Brush size={13} /> Ripristina</button>
+              {TOOLS.map(([k, l, Icon]) => (
+                <button key={k} data-testid={`eraser-mode-${k}`} onClick={() => setMode(k)} className={tool(mode === k)}><Icon size={13} /> {l}</button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              {draw && (
+                <div data-testid="eraser-colors" className="flex items-center gap-1.5">
+                  {COLORS.map((c) => (
+                    <button key={c} data-testid={`eraser-color-${c.slice(1)}`} onClick={() => setColor(c)}
+                      className={`h-6 w-6 rounded-full border-2 ${color.toUpperCase() === c ? "border-[#00A8E8]" : "border-slate-600"}`} style={{ background: c }} />
+                  ))}
+                  <input data-testid="eraser-color" type="color" value={color} onChange={(e) => setColor(e.target.value)}
+                    className="h-7 w-9 cursor-pointer rounded border border-slate-700 bg-transparent p-0.5" />
+                </div>
+              )}
               <div className="flex min-w-[180px] flex-1 items-center gap-2 px-2">
                 <span className="text-[10px] text-slate-400">Dimensione</span>
-                <Slider className="edit-slider" data-testid="eraser-size" min={5} max={150} step={1} value={[size]} onValueChange={([v]) => setSize(v)} />
+                <Slider className="edit-slider" data-testid="eraser-size" min={1} max={150} step={1} value={[size]} onValueChange={([v]) => setSize(v)} />
                 <span className="w-8 font-mono text-[10px] text-slate-400">{size}</span>
               </div>
               <button data-testid="eraser-undo" onClick={undoStroke} disabled={!steps} className="flex items-center gap-1 rounded-md border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-[#00A8E8] disabled:opacity-30"><Undo2 size={13} /> Annulla tratto</button>
             </div>
-            <div className="flex max-h-[62vh] justify-center overflow-auto rounded-md bg-[#0B0F17] p-2">
+            <div className="flex max-h-[58vh] justify-center overflow-auto rounded-md bg-[#0B0F17] p-2">
               <div className="relative inline-block touch-none" style={{ background: CHECKER }}>
                 <canvas data-testid="eraser-canvas" ref={cv} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={() => setCursor(null)}
-                  className="block max-h-[58vh] max-w-full cursor-none" style={{ width: "auto", height: "auto" }} />
+                  className="block max-h-[54vh] max-w-full cursor-none" style={{ width: "auto", height: "auto" }} />
+                <canvas ref={ov} className="pointer-events-none absolute inset-0 h-full w-full" style={{ opacity: draw?.alpha ?? 1 }} />
                 {cursor && (
                   <span className="pointer-events-none absolute rounded-full border-2 border-white mix-blend-difference"
-                    style={{ width: size, height: size, left: cursor[0] - size / 2, top: cursor[1] - size / 2 }} />
+                    style={{ width: Math.max(4, size), height: Math.max(4, size), left: cursor[0] - Math.max(4, size) / 2, top: cursor[1] - Math.max(4, size) / 2 }} />
                 )}
               </div>
             </div>

@@ -14,7 +14,7 @@ export const Templates = ({ version, onUse }) => {
     refresh();
   };
   return (
-    <Section n={4} title="Modelli salvati">
+    <Section n={2} title="Modelli salvati">
       {!list.length && <p data-testid="templates-empty" className="text-xs text-slate-500">Nessun modello. Crea un biglietto bomboniera e premi «Salva modello».</p>}
       <div className="space-y-2">
         {list.map((tpl) => (
