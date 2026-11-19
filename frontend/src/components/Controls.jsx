@@ -5,14 +5,14 @@ import { ItemCard } from "./ItemCard";
 import { Templates } from "./Templates";
 import { Works } from "./Works";
 
-export const Controls = ({ p, set, items, update, remove, addFiles, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }) => {
+export const Controls = ({ p, set, items, update, remove, addFiles, fillFiles, sizeAll, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }) => {
   const ref = useRef(null);
   return (
     <>
       <Section n={1} title="Immagini">
         <div className={`grid items-start gap-3 `}>
           {items.map((it, i) => (
-            <ItemCard key={it.id} item={it} i={i} p={p} setP={set} onSave={onSaveTemplate} update={update} remove={remove} canRemove={items.length > 1} />
+            <ItemCard key={it.id} item={it} i={i} p={p} setP={set} onSave={onSaveTemplate} update={update} remove={remove} canRemove={items.length > 1} onMany={fillFiles} sizeAll={items.length > 1 ? sizeAll : null} />
           ))}
         </div>
         <input ref={ref} type="file" accept="image/*" multiple hidden data-testid="add-images-input"

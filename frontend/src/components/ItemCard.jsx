@@ -1,4 +1,4 @@
-import { Minus, Plus, Trash2, Wand2, Maximize } from "lucide-react";
+import { Minus, Plus, Trash2, Wand2, Maximize, Copy } from "lucide-react";
 import { ImageDrop } from "./ImageDrop";
 import { NumField, FitSelect, Segmented } from "./Field";
 import { Switch } from "./ui/switch";
@@ -7,7 +7,7 @@ import { TagText } from "./TagPanel";
 import { DecoPanel } from "./DecoPanel";
 import { SheetFormat } from "./SheetFormat";
 
-export const ItemCard = ({ item, i, p, setP, onSave, update, remove, canRemove }) => {
+export const ItemCard = ({ item, i, p, setP, onSave, update, remove, canRemove, onMany, sizeAll }) => {
   const t = `item-${i}`;
   const set = (patch) => update(item.id, patch);
   const ratio = item.front ? item.front.h / item.front.w : null;
@@ -29,7 +29,7 @@ export const ItemCard = ({ item, i, p, setP, onSave, update, remove, canRemove }
         )}
       </div>
       <div className={`grid gap-2 ${p.duplex ? "grid-cols-2" : "grid-cols-1"}`}>
-        <ImageDrop label="Fronte" image={item.front} onChange={(v) => set({ front: v })} testid={`${t}-front`} accent="#2563EB" aspect={item.width / item.height} />
+        <ImageDrop label="Fronte" image={item.front} onChange={(v) => set({ front: v })} onMany={(files) => onMany(item.id, files)} testid={`${t}-front`} accent="#2563EB" aspect={item.width / item.height} />
         {p.duplex && !item.tag && <ImageDrop label="Retro" image={item.back} onChange={(v) => set({ back: v })} testid={`${t}-back`} accent="#9333EA" aspect={item.width / item.height} />}
         {p.duplex && item.tag && (
           <div data-testid={`${t}-back-text-slot`} className="flex h-28 items-center justify-center self-start rounded-md border border-dashed border-[#9333EA]/40 bg-[#0B0F17] px-2 text-center text-[10px] text-purple-300">
@@ -58,6 +58,12 @@ export const ItemCard = ({ item, i, p, setP, onSave, update, remove, canRemove }
             <Wand2 size={14} />
           </button>
         </div>
+      {sizeAll && (
+        <button data-testid={`${t}-size-all`} onClick={() => sizeAll({ width: sz.width, height: sz.height })}
+          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-[#00A8E8]/40 py-1.5 text-[11px] text-[#00A8E8] transition-colors hover:bg-[#00A8E8]/10">
+          <Copy size={12} /> Stessa misura ({sz.width} × {sz.height} cm) per tutte le immagini
+        </button>
+      )}
       <FitSelect testid={`${t}-fit`} value={item.fit} onChange={(v) => set({ fit: v })} />
       <div className="mt-3 flex items-end gap-2">
         <div>

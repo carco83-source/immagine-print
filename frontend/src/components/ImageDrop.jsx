@@ -4,9 +4,14 @@ import { ImagePlus, X, Pencil, RefreshCw } from "lucide-react";
 import { loadForPrint } from "../lib/image";
 import { ImageEditor } from "./ImageEditor";
 
-export const ImageDrop = ({ label, image, onChange, testid, accent, aspect }) => {
+export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspect }) => {
   const ref = useRef(null);
   const [editing, setEditing] = useState(false);
+  const handleAll = (list) => {
+    const files = [...list];
+    if (onMany && files.length > 1) onMany(files);
+    else handle(files[0]);
+  };
   const handle = async (file) => {
     if (!file || !file.type.startsWith("image/")) return;
     const img = await loadForPrint(file);
@@ -20,8 +25,8 @@ export const ImageDrop = ({ label, image, onChange, testid, accent, aspect }) =>
     </span>
   );
   const input = (
-    <input ref={ref} type="file" accept="image/*" hidden data-testid={`${testid}-input`}
-      onChange={(e) => { handle(e.target.files[0]); e.target.value = ""; }} />
+    <input ref={ref} type="file" accept="image/*" multiple={!!onMany} hidden data-testid={`${testid}-input`}
+      onChange={(e) => { handleAll(e.target.files); e.target.value = ""; }} />
   );
 
   if (image && editing)
@@ -38,7 +43,7 @@ export const ImageDrop = ({ label, image, onChange, testid, accent, aspect }) =>
       data-testid={`${testid}-dropzone`}
       onClick={() => !image && ref.current?.click()}
       onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => { e.preventDefault(); handle(e.dataTransfer.files[0]); }}
+      onDrop={(e) => { e.preventDefault(); handleAll(e.dataTransfer.files); }}
       className={`group relative flex ${image ? "h-60 cursor-default" : "h-28 cursor-pointer"} flex-col items-center justify-center overflow-hidden rounded-md border border-dashed border-slate-700 bg-[#0B0F17] transition-colors duration-200 hover:border-slate-400`}
     >
       {input}

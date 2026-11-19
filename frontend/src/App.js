@@ -90,6 +90,23 @@ export default function App() {
     const fresh = imgs.map((img) => ({ ...newItem(img), ...fmtPatch(activeFmt) }));
     setItems((s) => (s.length === 1 && !s[0].front ? fresh : [...s, ...fresh]));
   };
+  const fillFiles = async (id, files) => {
+    const imgs = await Promise.all(files.filter((f) => f.type.startsWith("image/")).map(loadForPrint));
+    if (!imgs.length) return;
+    if (imgs.some((i) => i.op === "bg")) toast.success("Sfondo a quadretti/trasparente sostituito con bianco");
+    setItems((s) => {
+      const base = s.find((it) => it.id === id);
+      const { width, height, fit, shape, outline, tag } = base;
+      const rest = imgs.slice(1).map((img) => ({ ...newItem(img), width, height, fit, shape, outline, tag }));
+      const at = s.indexOf(base) + 1;
+      return [...s.slice(0, at - 1), { ...base, front: imgs[0] }, ...rest, ...s.slice(at)];
+    });
+    if (imgs.length > 1) toast.success(`${imgs.length} immagini caricate con la stessa misura`);
+  };
+  const sizeAll = (sz) => {
+    setItems((s) => s.map((it) => ({ ...it, ...sz })));
+    toast.success(`Misura ${sz.width} × ${sz.height} cm applicata a tutte le immagini`);
+  };
 
   const [tplVersion, setTplVersion] = useState(0);
   const onSaveTemplate = async (item, name) => {
@@ -206,7 +223,7 @@ export default function App() {
       <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         <aside data-testid="options-sidebar" className="order-2 flex w-full min-w-0 flex-col border-r border-slate-800 bg-[#111827] lg:order-1 lg:w-1/4 lg:min-w-[380px] lg:overflow-y-auto">
           <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onTool={setEraser} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
-          <Controls {...{ p, set, items, update, remove, addFiles, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
+          <Controls {...{ p, set, items, update, remove, addFiles, fillFiles, sizeAll, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
         </aside>
 
         <main className="workbench sticky top-0 z-20 order-1 flex h-[50vh] w-full shrink-0 flex-col overflow-hidden border-b border-slate-800 lg:static lg:order-2 lg:h-auto lg:flex-1 lg:border-b-0">
