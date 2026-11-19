@@ -2,10 +2,9 @@ import { Undo2, Redo2, Eraser, Pencil, PenTool, Highlighter, Brush, ChevronDown,
 import { Switch } from "./ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
-import { NumField, Segmented } from "./Field";
+import { Segmented } from "./Field";
 
 const btn = "flex shrink-0 items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-200 transition-colors hover:border-[#00A8E8] disabled:opacity-30 disabled:hover:border-slate-700";
-const sep = <span className="mx-0.5 h-6 w-px shrink-0 bg-slate-800" />;
 const panel = "w-72 border-slate-700 bg-[#111827] p-4 text-slate-200";
 
 const Menu = ({ testid, icon: Icon, label, color, children }) => (
@@ -26,24 +25,6 @@ export const TOOLS = [
   ["highlight", "Evidenziatore", Highlighter],
   ["restore", "Ripristina", Brush],
 ];
-
-const Margins = ({ p, set }) => (
-  <Menu testid="margins-menu-btn" icon={Ruler} label="Margini" color="#00A8E8">
-    <div className="grid grid-cols-2 gap-3">
-      <NumField label="Margine sup." value={p.margin_top} onChange={(v) => set({ margin_top: v })} testid="margin-top-input" />
-      <NumField label="Margine inf." value={p.margin_bottom} onChange={(v) => set({ margin_bottom: v })} testid="margin-bottom-input" />
-      <NumField label="Margine sin." value={p.margin_left} onChange={(v) => set({ margin_left: v })} testid="margin-left-input" />
-      <NumField label="Margine des." value={p.margin_right} onChange={(v) => set({ margin_right: v })} testid="margin-right-input" />
-      <NumField label="Spaziatura" value={p.gap} onChange={(v) => set({ gap: v })} testid="gap-input" />
-    </div>
-    <div className="mt-3 flex gap-1.5">
-      {[0, 0.5, 1].map((m) => (
-        <button key={m} data-testid={`margins-all-${m}`} onClick={() => set({ margin_top: m, margin_bottom: m, margin_left: m, margin_right: m })}
-          className="flex-1 rounded-md border border-slate-700 py-1.5 text-[11px] text-slate-300 hover:border-[#00A8E8]">Tutti {String(m).replace(".", ",")} cm</button>
-      ))}
-    </div>
-  </Menu>
-);
 
 const CutBack = ({ p, set }) => (
   <Menu testid="cut-menu-btn" icon={Scissors} label="Taglio e retro" color="#FFD100">
@@ -77,7 +58,7 @@ const CutBack = ({ p, set }) => (
 const Tools = ({ onTool }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
-      <button data-testid="tools-menu-btn" className="order-first flex shrink-0 items-center gap-1 rounded-md bg-[#E6007E] px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#c4006b] lg:order-none">
+      <button data-testid="tools-menu-btn" className="flex shrink-0 items-center gap-1 rounded-md bg-[#E6007E] px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#c4006b]">
         <Wrench size={13} /> Strumenti <ChevronDown size={12} />
       </button>
     </DropdownMenuTrigger>
@@ -93,19 +74,15 @@ const Tools = ({ onTool }) => (
 );
 
 export const Toolbar = ({ p, set, undo, redo, canUndo, canRedo, onTool, formats }) => (
-  <div data-testid="toolbar" className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 py-1">
+  <div data-testid="toolbar" className="flex flex-wrap items-center gap-2 border-b border-slate-800 px-4 py-3">
     {formats}
-    {sep}
-    <Margins p={p} set={set} />
     <CutBack p={p} set={set} />
-    {sep}
     <Tools onTool={onTool} />
-    {sep}
     <button data-testid="undo-btn" onClick={undo} disabled={!canUndo} title="Annulla (Ctrl+Z)" className={btn}>
-      <Undo2 size={13} /> <span className="hidden xl:inline">Annulla</span>
+      <Undo2 size={13} /> Annulla
     </button>
     <button data-testid="redo-btn" onClick={redo} disabled={!canRedo} title="Ripeti (Ctrl+Y)" className={btn}>
-      <Redo2 size={13} /> <span className="hidden xl:inline">Ripeti</span>
+      <Redo2 size={13} /> Ripeti
     </button>
   </div>
 );

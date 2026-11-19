@@ -3,6 +3,7 @@ import { useHistory } from "./lib/useHistory";
 import { Toolbar } from "./components/Toolbar";
 import { EraserDialog } from "./components/EraserDialog";
 import { FormatsMenu } from "./components/PassportPresets";
+import { MarginsBar } from "./components/MarginsBar";
 import "@/App.css";
 import axios from "axios";
 import { toast } from "sonner";
@@ -197,19 +198,18 @@ export default function App() {
           </div>
           <h1 className="hidden font-display text-lg font-bold tracking-tight sm:block">Impagina<span className="text-slate-500">Print</span></h1>
         </div>
-        <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onTool={setEraser} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
-        <span data-testid="sheet-dims" className="hidden shrink-0 font-mono text-[11px] text-slate-400 md:inline">{p.sheet === "custom" ? "Su misura" : SHEETS[p.sheet].label} · {info.W} × {info.H} cm</span>
+        <span data-testid="sheet-dims" className="shrink-0 font-mono text-[11px] text-slate-400">{p.sheet === "custom" ? "Su misura" : SHEETS[p.sheet].label} · {info.W} × {info.H} cm</span>
       </header>
       <EraserDialog open={!!eraser} onOpenChange={(o) => !o && setEraser(null)} initialMode={eraser || "erase"} targets={eraserTargets}
         onApply={(t, img) => { update(t.id, { [t.side]: img }); toast.success("Modifica applicata"); }} />
 
       <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-        <aside className="flex w-full min-w-0 flex-col border-r border-slate-800 bg-[#111827] lg:flex-1 lg:overflow-y-auto">
+        <aside data-testid="options-sidebar" className="order-2 flex w-full min-w-0 flex-col border-r border-slate-800 bg-[#111827] lg:order-1 lg:w-1/4 lg:min-w-[380px] lg:overflow-y-auto">
+          <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onTool={setEraser} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
           <Controls {...{ p, set, items, update, remove, addFiles, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
-          <ExportBar p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={!items.some((it) => it.front || hasDeco(it, "front"))} />
         </aside>
 
-        <main className="workbench relative flex aspect-square w-full shrink-0 flex-col overflow-hidden lg:aspect-auto lg:w-[min(calc(100vh-3.5rem),50vw)]">
+        <main className="workbench sticky top-0 z-20 order-1 flex h-[58vh] w-full shrink-0 flex-col overflow-hidden border-b border-slate-800 lg:static lg:order-2 lg:h-auto lg:flex-1 lg:border-b-0">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
             <div className="flex items-center gap-2">
               <span className="font-mono text-[11px] uppercase tracking-widest text-slate-500">Anteprima</span>
@@ -236,18 +236,20 @@ export default function App() {
               </div>
             )}
           </div>
-          <div data-testid="preview-scroll" className="min-h-0 flex-1 overflow-auto p-4"
+          <div data-testid="preview-scroll" className="relative min-h-0 flex-1 overflow-auto p-3"
             onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); zoomBy(e.deltaY < 0 ? 0.25 : -0.25); } }}>
             <div key={`${p.sheet}${p.orientation}${showBack}${page}`} className="sheet-enter mx-auto flex items-center justify-center"
               style={{ height: `${zoom * 100}%`, width: zoom > 1 ? `${zoom * 100}%` : "100%" }}>
               <SheetPreview info={info} page={info.pages[page] || []} p={clean} items={items} side={showBack ? "back" : "front"} tagUrls={tagUrls} />
             </div>
+            {info.unfit > 0 && (
+              <div data-testid="no-fit-warning" className="sticky bottom-2 left-1/2 mx-auto w-fit rounded-md border border-amber-500/40 bg-[#111827]/90 px-4 py-2 text-xs text-amber-300">
+                {info.unfit} copie non entrano nell'area stampabile: riduci dimensioni o margini.
+              </div>
+            )}
           </div>
-          {info.unfit > 0 && (
-            <div data-testid="no-fit-warning" className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs text-amber-300">
-              {info.unfit} copie non entrano nell'area stampabile: riduci dimensioni o margini.
-            </div>
-          )}
+          <MarginsBar p={p} set={set} info={info} />
+          <ExportBar p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={!items.some((it) => it.front || hasDeco(it, "front"))} />
         </main>
       </div>
     </div>
