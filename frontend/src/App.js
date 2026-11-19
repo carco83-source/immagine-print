@@ -72,6 +72,7 @@ export default function App() {
   const update = (id, patch) => setItems((s) => s.map((it) => (it.id === id ? { ...it, ...patch } : it)));
   const remove = (id) => setItems((s) => s.filter((it) => it.id !== id));
   const [fmt, setFmt] = useState(null);
+  const activeFmt = fmt && items.every((it) => it.width === fmt.w && it.height === fmt.h && !!it.tag === (fmt.id === "tag")) ? fmt : null;
   const pickFormat = (f) => {
     const next = f.id === "free" ? null : f;
     setFmt(next);
@@ -84,7 +85,7 @@ export default function App() {
     const imgs = await Promise.all(files.filter((f) => f.type.startsWith("image/")).map(loadForPrint));
     if (imgs.some((i) => i.op === "bg")) toast.success("Sfondo a quadretti/trasparente sostituito con bianco");
     if (!imgs.length) return;
-    const fresh = imgs.map((img) => ({ ...newItem(img), ...fmtPatch(fmt) }));
+    const fresh = imgs.map((img) => ({ ...newItem(img), ...fmtPatch(activeFmt) }));
     setItems((s) => (s.length === 1 && !s[0].front ? fresh : [...s, ...fresh]));
   };
 
@@ -198,7 +199,7 @@ export default function App() {
           </div>
           <h1 className="hidden font-display text-lg font-bold tracking-tight sm:block">Impagina<span className="text-slate-500">Print</span></h1>
         </div>
-        <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onEraser={() => setEraser(true)} formats={<FormatsMenu current={fmt && items.every((it) => it.width === fmt.w && it.height === fmt.h) ? fmt.id : null} onPick={pickFormat} />} />
+        <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onEraser={() => setEraser(true)} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
         <span data-testid="sheet-dims" className="hidden shrink-0 font-mono text-[11px] text-slate-400 md:inline">{p.sheet === "custom" ? "Su misura" : SHEETS[p.sheet].label} · {info.W} × {info.H} cm</span>
       </header>
       <EraserDialog open={eraser} onOpenChange={setEraser} targets={eraserTargets}

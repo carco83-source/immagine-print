@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend-only test of the new 'Formati rapidi' dropdown in the top toolbar, using Playwright at 1920 and 390px. Almost everything requested works. The formats-menu-btn opens formats-menu with all 9 items: tag 90x25, foto 35x45, bv 85x55, cart 150x100, a6 148x105, inv 120x170, invq 150x150, dl 210x99 and free. passport-info-btn opens passport-rules with the ICAO rules. Picking a format applies its size to all images (Cartolina 15x10 on 2 images, Fototessera 3.5x4.5) and shows the toast 'X: applicato a tutte le immagini'. The button label shows the chosen format and the menu shows a check on the active item. Editing a card width by hand brings the label back to 'Formati rapidi'. format-tag sets 9x2.5 on all items, turns the duplex switch on, and shows item-N-back-txt-textarea and item-N-back-text-slot on every card. Picking Cartolina afterwards turns tag off: the back text editor is gone and the back dropzone is back. format-free turns tag off and keeps the sizes. A 3rd image added after picking Cartolina came in at 15x10. Cards no longer contain item-N-formats, tag-switch, passport, quick or more-formats-toggle. Regressions passed: PDF export works with tag items and with cartolina; one undo reverts a format (including the duplex change from tag) and redo re-applies it; sheet-A3 and eraser-btn work. On mobile 390px the toolbar scrolls (scrollWidth 905 vs 328, page stays 390), the dropdown fits the screen (x 70-390) and picking from it works. No page errors. One real bug found: a hidden 'remembered' format.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "App.js fmt state (pickFormat/addFiles)", "issue": "The app keeps remembering the last chosen format (the fmt state) even when the label says 'Formati rapidi'. fmt is not part of the undo history and is not cleared when the user edits a size by hand. Reproduced: upload an image, pick Biglietto bomboniera, press Annulla. The label shows 'Formati rapidi', the size is back to 9.5x13.5 and duplex is off. Then add a new image: it arrives as 9x2.5 with tag:true and the back text editor showing. The same happens after a manual width edit: the label resets but new images still get the old format. The user cannot see why.", "selector": "[data-testid='formats-menu-btn']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Toolbar formats button", "issues": ["The Fototessera label is cut to 'Fototessera CIE · Passa...' (max-w 130px). A shorter label such as 'Fototessera 35×45' would read better."]},
+      {"screen": "Formats menu", "issues": ["'Misura libera' shows no toast, while every other choice does. Minor inconsistency."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the remembered format: in addFiles, apply fmtPatch(fmt) only if the format is still active (all items still match fmt.w and fmt.h, the same check the label uses), or call setFmt(null) once the sizes stop matching. Alternatively, put fmt into the undo history snapshot.",
+    "Optional: remove the unused TagToggle export in TagPanel.jsx (dead code now that the card switch is gone).",
+    "Optional: shorten the Fototessera label shown on the button."
+  ],
+  "critical_code_review_comments": [
+    "After format-tag, picking another format (e.g. Cartolina) leaves duplex on, so cards show empty back dropzones and export fails validation until the user turns duplex off. Acceptable, but consider turning duplex off when leaving tag if it was off before.",
+    "The label check compares exact floats (it.width === fmt.w). Fine for now, since the values come from the presets."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "95%"},
+  "seed_data_creation": "None. Test images were PIL JPEGs in /tmp/fm (red/blue/green 1200x800).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Open the dropdown by clicking formats-menu-btn, wait 300ms, then click format-<id> with force=True. Read sizes with input_value on item-N-width and item-N-height. The active item has an svg check inside format-<id>. Reproduce the bug: pick tag, press undo, add an image; it comes in as 9x2.5."
+}

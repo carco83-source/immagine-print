@@ -4,7 +4,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { TAG_W, TAG_H } from "../lib/tag";
 
 const TAG = { id: "tag", label: "Biglietto bomboniera", w: TAG_W, h: TAG_H, note: "90×25 · fronte/retro" };
-const PASSPORT = [{ id: "foto", label: "Fototessera CIE · Passaporto · Patente", w: 3.5, h: 4.5, note: "35×45" }];
+const PASSPORT = [{ id: "foto", label: "Fototessera CIE · Passaporto · Patente", short: "Fototessera 35×45", w: 3.5, h: 4.5, note: "35×45" }];
 const QUICK = [
   { id: "bv", label: "Biglietto visita", w: 8.5, h: 5.5 },
   { id: "cart", label: "Cartolina", w: 15, h: 10 },
@@ -59,7 +59,8 @@ const Row = ({ f, onPick, active }) => (
 
 // Global quick-size dropdown for the top toolbar; applies the chosen size to every image.
 export const FormatsMenu = ({ current, onPick }) => {
-  const label = ALL.find((f) => f.id === current)?.label;
+  const sel = ALL.find((f) => f.id === current);
+  const label = sel?.short || sel?.label;
   const head = "px-2 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-slate-500";
   return (
     <div className="flex shrink-0 items-center gap-0.5">

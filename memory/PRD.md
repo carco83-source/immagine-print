@@ -42,6 +42,7 @@
 - Foglio "Su misura" (sheet=custom, custom_w/custom_h 2–100 cm) al posto di 25×35; limite 160MP per PNG/JPG
 - Barra strumenti in alto (Toolbar.jsx): formato foglio + su misura, orientamento, Fronte/Retro, Gomma, Annulla/Ripeti
 - Gomma (EraserDialog.jsx): cancella/ripristina a pennello, dimensione, annulla tratto (Ctrl+Z), scelta immagine/lato, trasparente → bianco in stampa
+- Formati rapidi spostati nella barra in alto (tendina FormatsMenu, applica a tutte le immagini e alle nuove finché attivo); rimossi dalle schede
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload
