@@ -11,14 +11,14 @@ export const MarginsBar = ({ p, set, info }) => (
     </div>
     <span className="h-8 w-px shrink-0 bg-slate-800" />
     {FIELDS.map(([k, l]) => (
-      <div key={k} className="w-[86px] shrink-0">
+      <div key={k} className="w-[96px] shrink-0">
         <NumField label={k === "gap" ? l : `Margine ${l}`} value={p[k]} onChange={(v) => set({ [k]: v })} testid={`${k.replace("_", "-")}-input`} />
       </div>
     ))}
     <div className="flex shrink-0 gap-1 pb-0.5">
       {[0, 0.5, 1].map((m) => (
         <button key={m} data-testid={`margins-all-${m}`} onClick={() => set({ margin_top: m, margin_bottom: m, margin_left: m, margin_right: m })}
-          className="rounded-md border border-slate-700 px-2 py-2 text-[11px] text-slate-300 transition-colors hover:border-[#00A8E8]">{String(m).replace(".", ",")} cm</button>
+          className={`rounded-md border px-2 py-2 text-[11px] transition-colors hover:border-[#00A8E8] ${[p.margin_top, p.margin_bottom, p.margin_left, p.margin_right].every((v) => v === m) ? "border-[#00A8E8] bg-[#00A8E8]/15 text-white" : "border-slate-700 text-slate-300"}`}>{String(m).replace(".", ",")} cm</button>
       ))}
     </div>
   </div>

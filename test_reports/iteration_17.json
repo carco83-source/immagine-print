@@ -1,0 +1,44 @@
+{
+  "summary": "Frontend-only Playwright test of the new layout at 1920x1080 and 390x844: left options sidebar, right preview with zoom, margins bar, then export bar. All requested features work, and exports honour the margins (checked in the PDF). There were no page errors. The only issues found are minor visual ones in the margins bar.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Margins bar (desktop + mobile)", "issues": [
+        "Each NumField is 86px wide. The browser's own number up/down arrows plus the 'cm' unit cover the value: '0.5' shows as ').5' on desktop and '0.:' on mobile. Fix: hide the arrows (appearance:textfield / ::-webkit-inner-spin-button {display:none}), make the fields wider (~100px), or drop the unit.",
+        "The margins-all-0/0.5/1 preset buttons never show an active state. Only the focus ring shows after a click."
+      ]},
+      {"screen": "Mobile 390x844", "issues": [
+        "The sticky preview block (58vh = 490px: preview, margins bar, two-row export bar) leaves only about 300px for scrolling the options. The sheet preview itself is only 254px tall. It is usable but cramped. Consider a collapsible preview or a smaller sticky height (e.g. 50vh).",
+        "When no-fit-warning shows, it covers about 50px of the 254px preview area."
+      ]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "MarginsBar: stop the number arrows and unit from hiding the margin and gap values (hide the arrows or make the fields wider) (LOW)",
+    "Optional: show an active state on the margins-all presets; reduce the sticky preview height on mobile"
+  ],
+  "critical_code_review_comments": [
+    "ExportBar root div has no data-testid (e.g. export-bar). Add one so the layout can be tested.",
+    "useHistory merges changes made within 400ms into one step. Two fast toggles (duplex, then cut marks) are undone together. This is expected by design; noted only."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% functional; minor design issues only"},
+  "verified_passing": [
+    "Desktop: options-sidebar x=0, w=480 (1/4 of 1920), scrolls on its own (scrollHeight 1610 vs 1024, window scrollY stays 0, main does not move). It holds the toolbar (formats/cut/tools/undo/redo) and the image cards, including item-0-front-input.",
+    "Desktop: main x=480, w=1440 (3/4). Inside it: preview-scroll (y 100-937), margins-bar (y 937-1017), export bar (export-btn y 1029). The zoom, margins and export testids are all inside main.",
+    "sheet-measures shows '21 × 29.7 cm'. margins-all-0 sets all four margins to 0. Margin-left and gap edits move the printable area and tile in the preview.",
+    "PDF export: with margins 0 the image is at x=5.75cm (centred). With left=5 and top=4 it is at x=8.25cm and 10.1cm from the top, which matches the expected values. So the export honours the margins.",
+    "cut-menu-btn panel: duplex-switch toggles and shows flip-long and view-back-btn; cut-marks-switch toggles; undo reverts.",
+    "tools-menu: eraser-btn and tool-pencil/marker/highlight/restore are all visible. tool-restore opens eraser-dialog.",
+    "formats-menu-btn dropdown opens.",
+    "item-0-width=30 shows no-fit-warning inside preview-scroll (desktop y 883 inside 100-937). It stays in place when zoomed. Zoom goes to 150% and zoom-reset returns to 100%.",
+    "Mobile: no horizontal page overflow (390). The preview is on top and stays sticky (main y stays 56 after the options container scrolls 600px). margins-bar scrolls sideways (776 vs 390). margins-all-0.5 and the gap input work. The cut menu fits on screen. Export downloads stampa_A4_vert.pdf."
+  ],
+  "seed_data_creation": "None. Used a local /tmp/t1.png red test image.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Layout: aside[data-testid=options-sidebar] is the left column (lg). main holds preview-scroll, margins-bar and the export bar. On mobile the scroll container is the parent of options-sidebar, and main is sticky. To verify exported PDF margins, read the image 'cm' matrix from the page content stream with pypdf."
+}

@@ -38,3 +38,7 @@ input[type="number"]::-webkit-inner-spin-button { opacity: 0.3; }
 .ReactCrop .ReactCrop__drag-handle.ord-n, .ReactCrop .ReactCrop__drag-handle.ord-e, .ReactCrop .ReactCrop__drag-handle.ord-s, .ReactCrop .ReactCrop__drag-handle.ord-w { display: block !important; background: #E6007E; }
 .ReactCrop .ReactCrop__drag-handle.ord-n, .ReactCrop .ReactCrop__drag-handle.ord-s { width: 26px; height: 8px; }
 .ReactCrop .ReactCrop__drag-handle.ord-e, .ReactCrop .ReactCrop__drag-handle.ord-w { width: 8px; height: 26px; }
+
+[data-testid="margins-bar"] input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+[data-testid="margins-bar"] input[type="number"]::-webkit-inner-spin-button,
+[data-testid="margins-bar"] input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
