@@ -46,6 +46,7 @@
 - Layout v2: barra in alto a tendine (Formati rapidi, Margini, Taglio e retro, Strumenti, Annulla/Ripeti); formato foglio + orientamento sotto il caricamento della prima immagine; riquadro di caricamento mostra solo l'immagine; anteprima quadrata con zoom 50–400% (Ctrl+rotellina); strumenti Gomma, Matita, Pennarello, Evidenziatore, Ripristina (dall'originale)
 - Layout v3: barra opzioni a sinistra (1/4, tutta altezza: formati rapidi, taglio e retro, strumenti, annulla/ripeti, schede immagine), anteprima a destra 3/4 con zoom, sotto barra misure+margini (MarginsBar) e barra esportazione; su smartphone anteprima fissa in alto (50vh)
 - Caricamento multiplo dal riquadro Fronte (crea una scheda per immagine con la stessa misura); pulsante "Stessa misura per tutte le immagini"
+- "Modifica tutte le immagini insieme" (linkAll, attivo di default): ogni comando di una scheda si applica a tutte, tranne le foto
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

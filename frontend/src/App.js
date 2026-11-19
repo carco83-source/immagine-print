@@ -71,7 +71,13 @@ export default function App() {
     ].filter(Boolean);
   }), [items, p.duplex]);
   const set = (patch) => setP((s) => ({ ...s, ...patch }));
-  const update = (id, patch) => setItems((s) => s.map((it) => (it.id === id ? { ...it, ...patch } : it)));
+  const [linkAll, setLinkAll] = useState(true);
+  const shared = (patch) => Object.fromEntries(Object.entries(patch).filter(([k]) => !["id", "front", "back"].includes(k)));
+  const update = (id, patch) => setItems((s) => {
+    const common = linkAll ? shared(patch) : {};
+    return s.map((it) => (it.id === id ? { ...it, ...patch } : { ...it, ...common }));
+  });
+  const fromFirst = (s, it) => (linkAll && s[0] ? { ...it, ...shared(s[0]) } : it);
   const remove = (id) => setItems((s) => s.filter((it) => it.id !== id));
   const [fmt, setFmt] = useState(null);
   const activeFmt = fmt && items.every((it) => it.width === fmt.w && it.height === fmt.h && !!it.tag === (fmt.id === "tag")) ? fmt : null;
@@ -88,7 +94,7 @@ export default function App() {
     if (imgs.some((i) => i.op === "bg")) toast.success("Sfondo a quadretti/trasparente sostituito con bianco");
     if (!imgs.length) return;
     const fresh = imgs.map((img) => ({ ...newItem(img), ...fmtPatch(activeFmt) }));
-    setItems((s) => (s.length === 1 && !s[0].front ? fresh : [...s, ...fresh]));
+    setItems((s) => (s.length === 1 && !s[0].front ? fresh : [...s, ...fresh.map((it) => fromFirst(s, it))]));
   };
   const fillFiles = async (id, files) => {
     const imgs = await Promise.all(files.filter((f) => f.type.startsWith("image/")).map(loadForPrint));
@@ -96,8 +102,7 @@ export default function App() {
     if (imgs.some((i) => i.op === "bg")) toast.success("Sfondo a quadretti/trasparente sostituito con bianco");
     setItems((s) => {
       const base = s.find((it) => it.id === id);
-      const { width, height, fit, shape, outline, tag } = base;
-      const rest = imgs.slice(1).map((img) => ({ ...newItem(img), width, height, fit, shape, outline, tag }));
+      const rest = imgs.slice(1).map((img) => ({ ...newItem(img), ...shared(base), id: ++uid, front: img, back: null }));
       const at = s.indexOf(base) + 1;
       return [...s.slice(0, at - 1), { ...base, front: imgs[0] }, ...rest, ...s.slice(at)];
     });
@@ -223,7 +228,7 @@ export default function App() {
       <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         <aside data-testid="options-sidebar" className="order-2 flex w-full min-w-0 flex-col border-r border-slate-800 bg-[#111827] lg:order-1 lg:w-1/4 lg:min-w-[380px] lg:overflow-y-auto">
           <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onTool={setEraser} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
-          <Controls {...{ p, set, items, update, remove, addFiles, fillFiles, sizeAll, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
+          <Controls {...{ p, set, items, update, remove, addFiles, fillFiles, sizeAll, linkAll, setLinkAll, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
         </aside>
 
         <main className="workbench sticky top-0 z-20 order-1 flex h-[50vh] w-full shrink-0 flex-col overflow-hidden border-b border-slate-800 lg:static lg:order-2 lg:h-auto lg:flex-1 lg:border-b-0">

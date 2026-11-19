@@ -1,18 +1,30 @@
 import { useRef } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Link2 } from "lucide-react";
+import { Switch } from "./ui/switch";
 import { Section } from "./Field";
 import { ItemCard } from "./ItemCard";
 import { Templates } from "./Templates";
 import { Works } from "./Works";
 
-export const Controls = ({ p, set, items, update, remove, addFiles, fillFiles, sizeAll, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }) => {
+export const Controls = ({ p, set, items, update, remove, addFiles, fillFiles, sizeAll, linkAll, setLinkAll, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }) => {
   const ref = useRef(null);
   return (
     <>
       <Section n={1} title="Immagini">
+        {items.length > 1 && (
+          <label data-testid="link-all" className={`mb-3 flex cursor-pointer items-center justify-between gap-3 rounded-md border px-3 py-2.5 transition-colors ${linkAll ? "border-[#00A8E8]/60 bg-[#00A8E8]/10" : "border-slate-800"}`}>
+            <span className="flex items-start gap-2 text-xs text-slate-200">
+              <Link2 size={14} className="mt-0.5 shrink-0 text-[#00A8E8]" />
+              <span>Modifica tutte le immagini insieme
+                <span className="block text-[10px] text-slate-400">{linkAll ? "Ogni comando di una scheda vale per tutte (misure, forma, copie, testi, forme, sfondo). Le foto restano diverse." : "Ogni scheda si regola da sola."}</span>
+              </span>
+            </span>
+            <Switch data-testid="link-all-switch" checked={linkAll} onCheckedChange={setLinkAll} />
+          </label>
+        )}
         <div className={`grid items-start gap-3 `}>
           {items.map((it, i) => (
-            <ItemCard key={it.id} item={it} i={i} p={p} setP={set} onSave={onSaveTemplate} update={update} remove={remove} canRemove={items.length > 1} onMany={fillFiles} sizeAll={items.length > 1 ? sizeAll : null} />
+            <ItemCard key={it.id} item={it} i={i} p={p} setP={set} onSave={onSaveTemplate} update={update} remove={remove} canRemove={items.length > 1} onMany={fillFiles} sizeAll={items.length > 1 && !linkAll ? sizeAll : null} />
           ))}
         </div>
         <input ref={ref} type="file" accept="image/*" multiple hidden data-testid="add-images-input"
