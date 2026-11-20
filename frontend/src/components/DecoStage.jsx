@@ -1,3 +1,4 @@
+import { useStage } from "./MobileEditor";
 import { useEffect, useRef, useState } from "react";
 import { RotateCw, X } from "lucide-react";
 import { composeSide } from "../lib/deco";
@@ -43,6 +44,7 @@ function anchorRotated(patch, d, W, Hh) {
 // Single-tile canvas where layers are moved and resized with mouse or finger.
 export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChange, onDelete, testid }) => {
   const ref = useRef(null);
+  const st = useStage();
   const drag = useRef(null);
   const [url, setUrl] = useState(null);
   const key = JSON.stringify([item.front?.url, item.back?.url, item.fit, item.tag, item.frontTxt, item.backTxt, item.deco, wcm, hcm, side]);
@@ -106,10 +108,11 @@ export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChang
     drag.current = { id: l.id, mode, rot: l.rot || 0, px: e.clientX, py: e.clientY, o: { x: l.x, y: l.y, w: l.w, h: l.h } };
   };
 
-  return (
+  const w = Math.round(((st.big ? st.h : 320) * st.z * wcm) / hcm);
+  const stage = (
     <div ref={ref} data-testid={testid} onPointerDown={() => onSelect(null)}
-      className="relative mx-auto my-3 touch-none select-none rounded-sm bg-white shadow-[0_0_0_1px_#334155]"
-      style={{ aspectRatio: `${wcm} / ${hcm}`, width: `min(100%, ${Math.round((320 * wcm) / hcm)}px)` }}>
+      className="relative mx-auto my-3 shrink-0 touch-none select-none rounded-sm bg-white shadow-[0_0_0_1px_#334155]"
+      style={{ aspectRatio: `${wcm} / ${hcm}`, width: st.z > 1 ? `${w}px` : `min(100%, ${w}px)` }}>
       {url && <img src={url} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full" />}
       {layers.map((l, k) => {
         const on = sel === l.id;
@@ -143,4 +146,5 @@ export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChang
       })}
     </div>
   );
+  return st.big ? <div className="overflow-auto px-6 py-6" style={{ maxHeight: st.h + 80 }}>{stage}</div> : stage;
 };

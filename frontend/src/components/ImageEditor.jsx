@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import ReactCrop from "react-image-crop";
+import { useStage } from "./MobileEditor";
 import "react-image-crop/dist/ReactCrop.css";
 import { Crop, Sparkles, Eraser, Scissors, RotateCcw, RotateCw, FlipHorizontal2, FlipVertical2, Check } from "lucide-react";
 import { Slider } from "./ui/slider";
@@ -63,22 +64,27 @@ export const ImageEditor = ({ image, aspect, testid, onDone, commitRef, initialC
     setWork(t);
     setCrop((c) => (c ? centered(lock ? aspect : null, t.w / t.h) : null));
   };
+  const st = useStage();
+  const sz = st.z > 1 ? { height: `${st.h * st.z}px`, width: "auto", maxWidth: "none" } : { maxHeight: `${st.h}px`, maxWidth: "100%", width: "auto", height: "auto" };
   const filter = `brightness(${1 + adj.brightness / 100}) contrast(${1 + adj.contrast / 100}) saturate(${1 + adj.saturation / 100})`;
   const imgStyle = { filter, transform: deg ? `rotate(${deg}deg) scale(${straightenScale(deg, work.w, work.h)})` : undefined };
   const tool = (on) => `flex items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] transition-colors disabled:opacity-40 ${on ? "border-[#E6007E] bg-[#E6007E]/20 text-white" : "border-slate-700 text-slate-300 hover:border-slate-400"}`;
 
   return (
     <div data-testid={`${testid}-editor`} onClick={(e) => e.stopPropagation()}>
-      <div className="flex max-h-72 items-center justify-center overflow-hidden rounded-sm bg-[repeating-conic-gradient(#1f2937_0_25%,#111827_0_50%)] bg-[length:16px_16px]">
+      <div className={`rounded-sm bg-[repeating-conic-gradient(#1f2937_0_25%,#111827_0_50%)] bg-[length:16px_16px] ${st.z > 1 ? "overflow-auto" : "flex items-center justify-center overflow-hidden"}`}
+        style={{ maxHeight: st.h, minHeight: st.big ? Math.round(st.h * 0.6) : undefined }}>
+        <div className={st.z > 1 ? "w-max" : ""}>
         {crop ? (
-          <ReactCrop className="max-h-72" crop={crop} onChange={(_, pc) => setCrop(pc)} aspect={lock ? aspect : undefined} keepSelection ruleOfThirds>
-            <img data-testid={`${testid}-editor-img`} src={work.url} alt="" className="block" style={{ ...imgStyle, maxHeight: "18rem", width: "auto", height: "auto", maxWidth: "100%" }} />
+          <ReactCrop crop={crop} onChange={(_, pc) => setCrop(pc)} aspect={lock ? aspect : undefined} keepSelection ruleOfThirds>
+            <img data-testid={`${testid}-editor-img`} src={work.url} alt="" className="block" style={{ ...imgStyle, ...sz }} />
           </ReactCrop>
         ) : (
           <div className="overflow-hidden">
-            <img data-testid={`${testid}-editor-img`} src={work.url} alt="" className="block max-h-72 w-auto object-contain" style={imgStyle} />
+            <img data-testid={`${testid}-editor-img`} src={work.url} alt="" className="block object-contain" style={{ ...imgStyle, ...sz }} />
           </div>
         )}
+        </div>
       </div>
       <p data-testid={`${testid}-info`} className="mt-1 font-mono text-[9px] text-slate-500">{work.w}×{work.h}px</p>
       <div className="mt-2 flex flex-wrap gap-1.5">

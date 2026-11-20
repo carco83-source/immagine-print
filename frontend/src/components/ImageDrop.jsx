@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { ImagePlus, X, Pencil, RefreshCw, Type, Crop, Square, Circle } from "lucide-react";
 import { loadForPrint } from "../lib/image";
 import { UnifiedEditor } from "./UnifiedEditor";
+import { MobileEditor } from "./MobileEditor";
+import { useDesktop } from "../lib/useDesktop";
 
 const ACTIONS = [
   ["edit", "Modifica", Pencil, "image", null, "#E6007E"],
@@ -15,6 +17,7 @@ const ACTIONS = [
 export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspect, decoPanel }) => {
   const ref = useRef(null);
   const [editing, setEditing] = useState(null);
+  const desktop = useDesktop();
   const handleAll = (list) => {
     const files = [...list];
     if (onMany && files.length > 1) onMany(files);
@@ -36,12 +39,16 @@ export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspe
       onChange={(e) => { handleAll(e.target.files); e.target.value = ""; }} />
   );
 
-  if (editing && (image || editing.tab === "text"))
+  const open = editing && (image || editing.tab === "text");
+  const editor = open && (
+    <UnifiedEditor image={image} aspect={aspect} testid={testid} mode={editing.tab} act={editing.act}
+      setMode={(tab) => setEditing({ tab, act: null })} onChange={onChange} onClose={() => setEditing(null)} decoPanel={decoPanel} />
+  );
+  if (open && desktop)
     return (
       <div className="relative col-span-full">
         {input}
-        <UnifiedEditor image={image} aspect={aspect} testid={testid} mode={editing.tab} act={editing.act}
-          setMode={(tab) => setEditing({ tab, act: null })} onChange={onChange} onClose={() => setEditing(null)} decoPanel={decoPanel} />
+        {editor}
       </div>
     );
 
@@ -61,6 +68,7 @@ export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspe
       className="group relative flex gap-2 rounded-md border border-dashed border-slate-700 bg-[#0B0F17] p-1.5 transition-colors duration-200 hover:border-slate-400"
     >
       {input}
+      {open && <MobileEditor title={`Modifica · ${label}`} onClose={() => setEditing(null)}>{editor}</MobileEditor>}
       <div onClick={() => !image && ref.current?.click()}
         className={`relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-slate-900 ${image ? "" : "cursor-pointer"}`}>
         {badge}
