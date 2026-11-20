@@ -3,7 +3,7 @@ import { useHistory } from "./lib/useHistory";
 import { Toolbar } from "./components/Toolbar";
 import { EraserDialog } from "./components/EraserDialog";
 import { FormatsMenu } from "./components/PassportPresets";
-import { MarginsBar } from "./components/MarginsBar";
+import { OptionsPanel, MobileDock } from "./components/MarginsBar";
 import { useDesktop } from "./lib/useDesktop";
 import "@/App.css";
 import axios from "axios";
@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 import { Toaster } from "./components/ui/sonner";
 import { Controls } from "./components/Controls";
-import { ExportBar } from "./components/ExportBar";
+import { ExportBar, ExportButton, FileOptions } from "./components/ExportBar";
 import { SheetPreview } from "./components/SheetPreview";
 import { computePages, SHEETS } from "./lib/layout";
 import { loadForPrint, loadImage } from "./lib/image";
@@ -224,8 +224,8 @@ export default function App() {
 
   const selIdx = Math.max(0, items.findIndex((it) => it.id === selId));
   const sel = items[selIdx];
-  const marginsBar = <MarginsBar p={p} set={set} info={info} sel={sel} idx={selIdx} update={update} sizeAll={items.length > 1 && !linkAll ? sizeAll : null} />;
-  const exportBar = <ExportBar p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={!items.some((it) => it.front || hasDeco(it, "front"))} />;
+  const exportDisabled = !items.some((it) => it.front || hasDeco(it, "front"));
+  const measures = { p, set, info, sel, idx: selIdx, update, sizeAll: items.length > 1 && !linkAll ? sizeAll : null };
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#0B0F17] text-slate-100">
       <Toaster theme="dark" position="top-right" />
@@ -244,12 +244,11 @@ export default function App() {
       <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         <aside data-testid="options-sidebar" className="order-2 flex w-full min-w-0 flex-col border-r border-slate-800 bg-[#111827] lg:order-1 lg:w-1/4 lg:min-w-[380px] lg:overflow-y-auto">
           <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onTool={setEraser} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
-          {!desktop && marginsBar}
           <Controls {...{ p, set, items, update, remove, move, addFiles, fillFiles, linkAll, setLinkAll, selId: sel?.id, setSelId, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
-          {!desktop && <div className="h-32" />}
+          {!desktop && <div className="h-24" />}
         </aside>
 
-        <main className={`workbench sticky top-0 z-20 order-1 flex ${mini && !desktop ? "h-auto pb-3" : "h-[40vh]"} w-full shrink-0 flex-col overflow-hidden border-b border-slate-800 lg:static lg:order-2 lg:h-auto lg:flex-1 lg:border-b-0`}>
+        <main className={`workbench sticky top-0 z-20 order-1 flex ${mini && !desktop ? "h-auto pb-3" : "h-[45vh]"} w-full shrink-0 flex-col overflow-hidden border-b border-slate-800 lg:static lg:order-2 lg:h-auto lg:min-w-0 lg:flex-1 lg:border-b-0`}>
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
             <div className="flex items-center gap-2">
               <span className="font-mono text-[11px] uppercase tracking-widest text-slate-500">Anteprima</span>
@@ -298,10 +297,11 @@ export default function App() {
               </div>
             )}
           </div>
-          {desktop && marginsBar}
-          {desktop && exportBar}
         </main>
-        {!desktop && <div className="fixed inset-x-0 bottom-0 z-30 shadow-[0_-8px_24px_rgba(0,0,0,0.5)]">{exportBar}</div>}
+        {desktop && <OptionsPanel {...measures} exportBar={<ExportBar p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={exportDisabled} />} />}
+        {!desktop && <MobileDock {...measures}
+          fileOptions={<FileOptions p={p} set={set} onSave={onSaveWork} disabled={exportDisabled} />}
+          exportBtn={<ExportButton onExport={onExport} loading={loading} disabled={exportDisabled} />} />}
       </div>
     </div>
   );
