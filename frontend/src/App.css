@@ -32,7 +32,9 @@ body {
   from { opacity: 0; transform: translateY(8px) scale(0.985); }
   to { opacity: 1; transform: none; }
 }
-input[type="number"]::-webkit-inner-spin-button { opacity: 0.3; }
+input.no-spin { -moz-appearance: textfield; appearance: textfield; }
+input.no-spin::-webkit-inner-spin-button,
+input.no-spin::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .ReactCrop { --rc-drag-handle-size: 14px; --rc-drag-handle-mobile-size: 22px; --rc-drag-handle-bg-colour: #fff; --rc-border-color: #E6007E; }
 .ReactCrop .ReactCrop__drag-handle { border-width: 2px; border-radius: 3px; }
 .ReactCrop .ReactCrop__drag-handle.ord-n, .ReactCrop .ReactCrop__drag-handle.ord-e, .ReactCrop .ReactCrop__drag-handle.ord-s, .ReactCrop .ReactCrop__drag-handle.ord-w { display: block !important; background: #E6007E; }

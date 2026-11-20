@@ -15,8 +15,8 @@ const SelSize = ({ sel, idx, update, sizeAll }) => {
         <span className={label}>Misure</span>
         <span data-testid="sel-size-name" className="font-mono text-xs text-[#00A8E8]">Immagine {String.fromCharCode(65 + idx)}</span>
       </div>
-      <div className="w-[72px] shrink-0"><NumField unit="" label="Largh. cm" value={sel.width} onChange={(v) => set({ width: v })} testid="sel-width-input" /></div>
-      <div className="w-[72px] shrink-0"><NumField unit="" label="Alt. cm" value={sel.height} onChange={(v) => set({ height: v })} testid="sel-height-input" /></div>
+      <div className="w-[72px] shrink-0"><NumField unit="" label="Largh. cm" value={sel.width} onChange={(v) => set({ width: v })} testid="sel-width-input" min={0.1} /></div>
+      <div className="w-[72px] shrink-0"><NumField unit="" label="Alt. cm" value={sel.height} onChange={(v) => set({ height: v })} testid="sel-height-input" min={0.1} /></div>
       <button data-testid="sel-ratio-btn" disabled={!ratio} onClick={() => set({ height: +(sel.width * ratio).toFixed(2) })} title="Altezza in proporzione all'immagine"
         className="mb-0.5 rounded-md border border-slate-700 p-2 text-slate-400 transition-colors hover:border-slate-400 hover:text-white disabled:opacity-30"><Wand2 size={14} /></button>
       {sizeAll && (
@@ -34,7 +34,7 @@ export const MarginsBar = ({ p, set, info, sel, idx, update, sizeAll }) => (
     {sel && <SelSize sel={sel} idx={idx} update={update} sizeAll={sizeAll} />}
     <span className="hidden h-8 w-px shrink-0 bg-slate-800 lg:block" />
     {FIELDS.map(([k, l]) => (
-      <div key={k} className="w-[calc(20%-7px)] shrink-0 lg:w-[62px]">
+      <div key={k} className="w-[calc(20%-7px)] shrink-0 lg:w-[70px]">
         <NumField unit="" label={k === "gap" ? "Spaz." : l} value={p[k]} onChange={(v) => set({ [k]: v })} testid={`${k.replace("_", "-")}-input`} />
       </div>
     ))}
