@@ -53,6 +53,7 @@
 - Formato foglio (A4/A3/32×45/A5/Su misura + orientamento) spostato nella barra in basso a sinistra, prima delle misure immagine e dei margini (campi margini ridotti); tolto dalla colonna sinistra
 - Biglietto bomboniera: testo adattato automaticamente con margine minimo 3 mm dalle linee di taglio (misura reale dei glifi), cursore "Dimensione testo" (20–100%, Auto)
 - Frecce su/giù (±0,1 cm; ±0,5 per foglio su misura) su tutti i campi in cm (misure immagine, margini, spaziatura, foglio su misura)
+- Installabile come app (PWA): manifest it, icone 192/512/maskable/apple-touch/favicon con logo CMYK, titolo ImpaginaPrint, service worker senza cache
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload
