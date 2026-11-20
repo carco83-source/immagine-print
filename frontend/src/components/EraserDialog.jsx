@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Undo2, Check } from "lucide-react";
+import { Undo2, Check, Download } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
 import { Slider } from "./ui/slider";
 import { loadImage } from "../lib/image";
@@ -16,6 +16,7 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply, initialMode
   const [mode, setModeRaw] = useState("erase");
   const [size, setSize] = useState(40);
   const [color, setColor] = useState("#E6007E");
+  const [clear, setClear] = useState("white");
   const [cursor, setCursor] = useState(null);
   const [steps, setSteps] = useState(0);
   const cv = useRef(null);
@@ -54,7 +55,8 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply, initialMode
       ctx.fillStyle = color;
       ctx.fill();
     } else if (mode === "erase") {
-      ctx.globalCompositeOperation = "destination-out";
+      if (clear === "transparent") ctx.globalCompositeOperation = "destination-out";
+      else ctx.fillStyle = "#FFFFFF";
       ctx.fill();
     } else {
       ctx.clip();
@@ -119,6 +121,13 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply, initialMode
     onOpenChange(false);
   };
 
+  const download = () => {
+    const a = document.createElement("a");
+    a.href = cv.current.toDataURL("image/png");
+    a.download = `${image.file.name.replace(/\.\w+$/, "")}_senza_sfondo.png`;
+    a.click();
+  };
+
   const tool = (on) => `flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs transition-colors ${on ? "bg-[#E6007E] text-white" : "border border-slate-700 text-slate-300 hover:border-[#E6007E]"}`;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -148,6 +157,14 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply, initialMode
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-3">
+              {mode === "erase" && (
+                <div data-testid="eraser-clear" className="flex rounded-md border border-slate-700 p-0.5">
+                  {[["white", "Cancella in bianco"], ["transparent", "Trasparente (PNG)"]].map(([k, l]) => (
+                    <button key={k} data-testid={`eraser-clear-${k}`} onClick={() => setClear(k)}
+                      className={`rounded-[4px] px-2.5 py-1 text-[11px] transition-colors ${clear === k ? "bg-slate-100 text-slate-900" : "text-slate-300 hover:text-white"}`}>{l}</button>
+                  ))}
+                </div>
+              )}
               {draw && (
                 <div data-testid="eraser-colors" className="flex items-center gap-1.5">
                   {COLORS.map((c) => (
@@ -176,7 +193,9 @@ export const EraserDialog = ({ open, onOpenChange, targets, onApply, initialMode
                 )}
               </div>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
+              <button data-testid="eraser-download" onClick={download} title="Scarica l'immagine come PNG: le parti trasparenti restano senza sfondo"
+                className="mr-auto flex items-center gap-1.5 rounded-md border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:border-[#00A8E8] hover:text-white"><Download size={13} /> Scarica PNG</button>
               <button data-testid="eraser-cancel" onClick={() => onOpenChange(false)} className="rounded-md border border-slate-700 px-4 py-2 text-xs text-slate-300 hover:border-slate-500">Annulla</button>
               <button data-testid="eraser-apply" onClick={apply} className="flex items-center gap-1.5 rounded-md bg-[#E6007E] px-4 py-2 text-xs font-medium text-white hover:bg-[#c4006b]"><Check size={14} /> Applica</button>
             </div>
