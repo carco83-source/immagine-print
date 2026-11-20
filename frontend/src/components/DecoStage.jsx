@@ -47,6 +47,9 @@ export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChang
   const st = useStage();
   const drag = useRef(null);
   const [url, setUrl] = useState(null);
+  const [edit, setEdit] = useState(null);
+  const cur = layers.find((l) => l.id === sel);
+  useEffect(() => { setEdit(cur && cur.shape === "none" && !cur.txt?.text ? cur.id : null); }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
   const key = JSON.stringify([item.front?.url, item.back?.url, item.fit, item.tag, item.frontTxt, item.backTxt, item.deco, wcm, hcm, side]);
 
   useEffect(() => {
@@ -64,6 +67,7 @@ export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChang
     const move = (e) => {
       const d = drag.current;
       if (!d) return;
+      if (Math.hypot(e.clientX - d.px, e.clientY - d.py) > 3) d.moved = true;
       const r = ref.current.getBoundingClientRect();
       if (d.mode === "rot") {
         const cx = r.left + ((d.o.x + d.o.w / 2) / 100) * r.width, cy = r.top + ((d.o.y + d.o.h / 2) / 100) * r.height;
@@ -83,7 +87,11 @@ export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChang
       if (d.mode !== "move" && d.rot) anchorRotated(patch, d, r.width, r.height);
       onChange(d.id, Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, Math.round(v * 10) / 10])));
     };
-    const up = () => { drag.current = null; };
+    const up = () => {
+      const d = drag.current;
+      if (d && d.mode === "move" && !d.moved && d.wasSel) setEdit(d.id);
+      drag.current = null;
+    };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
@@ -104,8 +112,9 @@ export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChang
     e.preventDefault();
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) document.activeElement.blur();
     active = testid;
+    if (sel !== l.id) setEdit(null);
     onSelect(l.id);
-    drag.current = { id: l.id, mode, rot: l.rot || 0, px: e.clientX, py: e.clientY, o: { x: l.x, y: l.y, w: l.w, h: l.h } };
+    drag.current = { wasSel: sel === l.id, id: l.id, mode, rot: l.rot || 0, px: e.clientX, py: e.clientY, o: { x: l.x, y: l.y, w: l.w, h: l.h } };
   };
 
   const w = Math.round(((st.big ? st.h : 320) * st.z * wcm) / hcm);
@@ -120,6 +129,14 @@ export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChang
           <div key={l.id} data-testid={`${testid}-box-${k}`} onPointerDown={(e) => start(e, l, "move")}
             className={`absolute cursor-move ${on ? "z-10 outline outline-2 outline-[#00A8E8]" : "outline-dashed outline-1 outline-[#00A8E8]/60 hover:outline-[#00A8E8]"}`}
             style={{ left: `${l.x}%`, top: `${l.y}%`, width: `${l.w}%`, height: `${l.h}%`, transform: `rotate(${l.rot || 0}deg)` }}>
+            {on && edit === l.id && (
+              <textarea data-testid={`${testid}-box-${k}-input`} autoFocus value={l.txt?.text || ""} placeholder="Scrivi qui…"
+                onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === "Escape" && setEdit(null)}
+                onChange={(e) => onChange(l.id, { txt: { ...l.txt, text: e.target.value } })}
+                className="absolute inset-0 z-10 h-full w-full resize-none overflow-hidden bg-[#00A8E8]/5 p-1 text-center text-sm leading-tight text-transparent caret-[#E6007E] outline-none placeholder:text-slate-500"
+                style={{ fontFamily: l.txt?.font }} />
+            )}
+            {on && edit !== l.id && <span className="pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm bg-[#0B0F17]/80 px-1 text-[9px] text-[#00A8E8]">tocca di nuovo per scrivere</span>}
             {!on && <span className="absolute -left-px -top-4 rounded-sm bg-[#00A8E8]/80 px-1 font-mono text-[9px] text-white">{k + 1}</span>}
             {on && (
               <>

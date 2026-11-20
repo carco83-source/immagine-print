@@ -51,7 +51,7 @@ const LayerEditor = ({ l, k, t, onChange, onDelete, onDup, ratio }) => (
         </button>
       </div>
     )}
-    <TextEditor t={`${t}-txt`} title="Testo" accent="#00A8E8" cfg={l.txt} onChange={(patch) => onChange({ txt: { ...l.txt, ...patch } })} placeholder="Scrivi qui…" />
+    <TextEditor t={`${t}-txt`} title="Testo" accent="#00A8E8" cfg={l.txt} onChange={(patch) => onChange({ txt: { ...l.txt, ...patch } })} placeholder="Scrivi qui…" noText />
   </div>
 );
 

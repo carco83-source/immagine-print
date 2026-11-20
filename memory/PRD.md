@@ -57,6 +57,7 @@
 - PC: strumenti in colonna a destra dell'anteprima (foglio, misure immagine, margini) senza scorrimento; in basso icona Salva + pulsante Genera con freccia opzioni (PDF/PNG/JPG, dpi). Smartphone: dock in basso con icone Foglio/Misure/Margini che aprono un pannello sopra l'anteprima, + Salva e Genera
 - Smartphone: editor (modifica, ritaglio, testo, forme) a schermo intero al posto dell'anteprima provvisoria nella scheda, zoom 100–400% con pulsanti e due dita (anche spostamento con due dita)
 - Gomma: cancella in bianco (predefinito) o trasparente; "Scarica PNG" scarica l'immagine con le parti trasparenti
+- Testo scritto direttamente nel riquadro sull'anteprima (secondo tocco = scrivi; nuovo testo già in scrittura); nel pannello restano solo le opzioni di stile
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

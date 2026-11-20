@@ -7,7 +7,7 @@ import { Segmented } from "./Field";
 const ALIGNS = [["left", AlignLeft], ["center", AlignCenter], ["right", AlignRight]];
 const tog = (on) => `rounded-md border p-2 transition-colors ${on ? "border-[#E6007E] bg-[#E6007E]/20 text-white" : "border-slate-700 text-slate-400 hover:border-slate-400 hover:text-white"}`;
 
-export const TextEditor = ({ cfg, onChange, t, title, accent, showPos, placeholder, safeNote }) => {
+export const TextEditor = ({ cfg, onChange, t, title, accent, showPos, placeholder, safeNote, noText }) => {
   const custom = useFonts();
   const ref = useRef(null);
   const fonts = [...TAG_FONTS, ...custom];
@@ -29,10 +29,10 @@ export const TextEditor = ({ cfg, onChange, t, title, accent, showPos, placehold
             options={[{ value: "left", label: "Accanto (sinistra)" }, { value: "over", label: "Sopra l'immagine" }]} />
         </div>
       )}
-      <textarea data-testid={`${t}-textarea`} rows={3} value={cfg.text} onChange={(e) => onChange({ text: e.target.value })}
+      {noText ? <p className="text-[10px] text-slate-400">Scrivi direttamente nel riquadro: toccalo una volta per selezionarlo, una seconda volta per scrivere.</p> : <textarea data-testid={`${t}-textarea`} rows={3} value={cfg.text} onChange={(e) => onChange({ text: e.target.value })}
         placeholder={placeholder}
         className="w-full resize-none rounded-md border border-slate-700 bg-[#0B0F17] p-2 text-sm text-slate-100 outline-none focus:border-slate-400"
-        style={{ fontFamily: cfg.font, fontWeight: cfg.bold ? 700 : 400, fontStyle: cfg.italic ? "italic" : "normal", textAlign: cfg.align }} />
+        style={{ fontFamily: cfg.font, fontWeight: cfg.bold ? 700 : 400, fontStyle: cfg.italic ? "italic" : "normal", textAlign: cfg.align }} />}
       <div className="mt-2 grid grid-cols-[1fr_auto_auto] gap-2">
         <select data-testid={`${t}-font`} value={cfg.font} onChange={(e) => onChange({ font: e.target.value })}
           className="min-w-0 rounded-md border border-slate-700 bg-[#0B0F17] px-2 py-2 text-xs text-slate-100 outline-none">
