@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Wand2, Copy, FileText, Ruler, Frame, X } from "lucide-react";
+import { Wand2, Copy, FileText, Ruler, Pencil, X } from "lucide-react";
 import { NumField } from "./Field";
 import { SheetFormat } from "./SheetFormat";
 
@@ -57,15 +57,19 @@ export const OptionsPanel = ({ p, set, info, sel, idx, update, sizeAll, exportBa
   </div>
 );
 
-const TABS = [["sheet", "Foglio", FileText], ["size", "Misure", Ruler], ["margins", "Margini", Frame]];
+const TABS = [["sheet", "Foglio", FileText], ["size", "Misure", Ruler]];
 
 // Smartphone: icon dock at the bottom; each icon opens its options over the preview.
 export const MobileDock = ({ p, set, info, sel, idx, update, sizeAll, exportBar }) => {
   const [open, setOpen] = useState(null);
   const body = {
     sheet: <SheetFormat p={p} set={set} info={info} />,
-    size: sel ? <SelSize sel={sel} idx={idx} update={update} sizeAll={sizeAll} /> : <p className="text-xs text-slate-500">Carica un'immagine.</p>,
-    margins: <Margins p={p} set={set} />,
+    size: (
+      <div className="space-y-3">
+        {sel ? <SelSize sel={sel} idx={idx} update={update} sizeAll={sizeAll} /> : <p className="text-xs text-slate-500">Carica un'immagine.</p>}
+        <Margins p={p} set={set} />
+      </div>
+    ),
   }[open];
   return (
     <div className="fixed inset-x-0 bottom-0 z-40">
@@ -86,6 +90,10 @@ export const MobileDock = ({ p, set, info, sel, idx, update, sizeAll, exportBar 
             <Icon size={18} />{l}
           </button>
         ))}
+        <button data-testid="dock-edit-btn" onClick={() => { setOpen(null); sel && window.dispatchEvent(new CustomEvent("open-editor", { detail: `${sel.id}-front` })); }}
+          disabled={!sel} className="flex w-14 flex-col items-center justify-center gap-0.5 rounded-md bg-[#E6007E]/15 py-1 text-[10px] text-[#E6007E] disabled:opacity-40">
+          <Pencil size={18} />Modifica
+        </button>
         {exportBar}
       </div>
     </div>

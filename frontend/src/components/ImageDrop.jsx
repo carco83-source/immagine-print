@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ImagePlus, X, Pencil, RefreshCw, Type, Crop, Square, Circle } from "lucide-react";
 import { loadForPrint } from "../lib/image";
@@ -14,10 +14,16 @@ const ACTIONS = [
   ["ellipse", "Cerchio", Circle, "text", "ellipse", "#00A8E8"],
 ];
 
-export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspect, fit, decoPanel }) => {
+export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspect, fit, decoPanel, editKey }) => {
   const ref = useRef(null);
   const [editing, setEditing] = useState(null);
   const desktop = useDesktop();
+  useEffect(() => {
+    if (!editKey) return;
+    const f = (e) => e.detail === editKey && setEditing({ tab: image ? "image" : "text", act: null });
+    window.addEventListener("open-editor", f);
+    return () => window.removeEventListener("open-editor", f);
+  }, [editKey, image]);
   const handleAll = (list) => {
     const files = [...list];
     if (onMany && files.length > 1) onMany(files);

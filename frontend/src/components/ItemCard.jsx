@@ -41,7 +41,7 @@ export const ItemCard = ({ item, i, p, onSave, update, remove, canRemove, onMany
         )}
       </div>
       <div className="grid grid-cols-1 gap-1.5">
-        <ImageDrop label="Fronte" image={item.front} onChange={(v) => set({ front: v })} onMany={(files) => onMany(item.id, files)} testid={`${t}-front`} accent="#2563EB" aspect={item.width / item.height} fit={item.fit}
+        <ImageDrop label="Fronte" image={item.front} onChange={(v) => set({ front: v })} onMany={(files) => onMany(item.id, files)} testid={`${t}-front`} editKey={`${item.id}-front`} accent="#2563EB" aspect={item.width / item.height} fit={item.fit}
           decoPanel={<DecoPanel item={item} t={t} set={set} fixedSide="front" embedded />} />
         {p.duplex && !item.tag && <ImageDrop label="Retro" image={item.back} onChange={(v) => set({ back: v })} testid={`${t}-back`} accent="#9333EA" aspect={item.width / item.height} fit={item.fit}
           decoPanel={<DecoPanel item={item} t={t} set={set} fixedSide="back" embedded />} />}
