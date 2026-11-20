@@ -48,6 +48,7 @@
 - Caricamento multiplo dal riquadro Fronte (crea una scheda per immagine con la stessa misura); pulsante "Stessa misura per tutte le immagini"
 - "Modifica tutte le immagini insieme" (linkAll, attivo di default): ogni comando di una scheda si applica a tutte, tranne le foto
 - Smartphone: anteprima fissa in alto (40vh) con pulsante Riduci/Mostra, margini nelle opzioni a griglia, esportazione fissa in basso (useDesktop media query, nessun testid duplicato); PC invariato
+- Schede immagine compatte in elenco (miniatura + Modifica, Ritaglia, Testo, Riquadro, Cerchio); il clic su un'opzione apre l'editor unificato (immagine + testo e forme nella stessa anteprima); la scheda selezionata si espande; misure in cm dell'immagine selezionata nella barra in basso accanto ai margini; formato foglio sotto l'elenco
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

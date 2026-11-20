@@ -1,0 +1,39 @@
+{
+  "summary": "Frontend-only Playwright test of the compact image cards, the selected-image size block in the margins bar, the card quick actions (Modifica/Ritaglia/Testo/Riquadro/Cerchio), sheet format, duplex, undo/redo, PDF export and mobile. Tested at 1920x1080 and 390x844 with PIL test images. All 8 requested features pass. No page errors and no bugs found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Card quick actions (desktop sidebar 380px)", "issues": ["The 5 action buttons wrap to 2 rows ('Cerchio' sits alone on the second row). This is acceptable, but a tighter gap or icon-only labels would keep them on one row."]},
+      {"screen": "Testo quick action", "issues": ["Testo adds an empty text layer. The stage shows only the selection box, and nothing appears on the sheet until the user types. Consider default placeholder text such as 'Testo' so the result is visible at once, or auto-focus the textarea."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "LOW (UX): auto-focus the textarea, or use default placeholder text, when the Testo quick action creates a layer",
+    "LOW: optional - a single card's ImageDrop editing state is independent, so several unified editors can be open in different cards at once. Consider closing the others when one opens."
+  ],
+  "critical_code_review_comments": [
+    "ItemCard: the delete button click bubbles to the card's onSelect, so setSelId receives the id of the removed item. It is harmless because selIdx falls back to 0, but add e.stopPropagation() for clarity.",
+    "MarginsBar SelSize is rendered even with a single empty item (sel = items[0]). This is fine, but the ratio button stays disabled until an image exists. This is intended.",
+    "UnifiedEditor passes initialAdd through cloneElement only on mount (a started ref). Switching between the image and text tabs does not re-add a layer, which is correct."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% (8/8 requested features)"},
+  "verified_passing": [
+    "Uploading 3 files into item-0-front-input creates item-0..2, stacked vertically at the same x. Each has an 80px mini preview and the buttons edit, crop, text-btn, rect, ellipse, replace and remove. Titles read 'Immagine A · 9.5 × 13.5 cm · ×1'.",
+    "No size inputs inside the cards. Only the selected card is expanded: by default item-0, and after clicking item-1 it has the blue border rgb(0,168,232) and shows Forma, fit, Copie, Foglio pieno and DPI. The other cards are compact.",
+    "sel-size sits inside margins-bar. sel-size-name is 'Immagine B' after clicking B. With link ON (the default), width 7 is applied to all 3 cards and sel-size-all-btn is hidden. With link OFF, C=5x4 changes only C. The ratio button sets C to 5x5 (square) and B to 7x10.5 (portrait). Tutte applies 7x10.5 to all and shows a toast. The sheet preview tiles resize.",
+    "Ritaglia opens item-1-front-unified on the image tab with the ReactCrop selection active. Dragging the se handle and clicking done crops the image (800x1200 to 369x564) and closes the editor. Modifica opens the editor with no crop selection.",
+    "Testo, Riquadro and Cerchio each open the unified editor on the text tab with layer-0, layer-1 and layer-2 added and selected, and the stage visible. The rect and ellipse layers appear on the sheet preview (propagated to all cards with link ON). Typed text 'CIAO TEST' appears on the sheet. text-done closes the editor.",
+    "SheetFormat appears once below the list. A5 gives 14.8x21, landscape gives 21x14.8, and A4 portrait is restored.",
+    "Duplex via cut-menu-btn > duplex-switch: the back dropzone is stacked under the front in each card. Without an image the back has only text-btn, rect and ellipse. After upload it has all the actions. item-0-back-crop opens the crop. item-0-back-rect adds deco-back layer-0.",
+    "Annulla reverts width 6 to 9.5 and Ripeti restores 6. The PDF export downloads stampa_A4_vert.pdf with 2 A4 pages (duplex).",
+    "Mobile 390x844: sel-size is inside the sidebar margins-bar. Selecting B with link OFF and setting width 6.5 changes only B. There is no horizontal overflow (scrollWidth 390). The crop editor works on mobile."
+  ],
+  "seed_data_creation": "None. Created /tmp/t_a.png, /tmp/t_b.png and /tmp/t_c.png with PIL. No saved works or templates were created.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "link-all-switch is ON by default when there are 2+ images. Turn it off to test per-image size. The stage renders text without DOM text (innerText is empty), so check the sheet preview or a screenshot instead. Duplex: click cut-menu-btn, then duplex-switch (force=True), then Escape. The ReactCrop se handle is '.ReactCrop__drag-handle.ord-se'."
+}
