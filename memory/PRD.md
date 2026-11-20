@@ -54,6 +54,7 @@
 - Biglietto bomboniera: testo adattato automaticamente con margine minimo 3 mm dalle linee di taglio (misura reale dei glifi), cursore "Dimensione testo" (20–100%, Auto)
 - Frecce su/giù (±0,1 cm; ±0,5 per foglio su misura) su tutti i campi in cm (misure immagine, margini, spaziatura, foglio su misura)
 - Installabile come app (PWA): manifest it, icone 192/512/maskable/apple-touch/favicon con logo CMYK, titolo ImpaginaPrint, service worker senza cache
+- PC: strumenti in colonna a destra dell'anteprima (foglio, misure immagine, margini) senza scorrimento; in basso icona Salva + pulsante Genera con freccia opzioni (PDF/PNG/JPG, dpi). Smartphone: dock in basso con icone Foglio/Misure/Margini che aprono un pannello sopra l'anteprima, + Salva e Genera
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

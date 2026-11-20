@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 import { Toaster } from "./components/ui/sonner";
 import { Controls } from "./components/Controls";
-import { ExportBar, ExportButton, FileOptions } from "./components/ExportBar";
+import { ExportBar } from "./components/ExportBar";
 import { SheetPreview } from "./components/SheetPreview";
 import { computePages, SHEETS } from "./lib/layout";
 import { loadForPrint, loadImage } from "./lib/image";
@@ -300,8 +300,7 @@ export default function App() {
         </main>
         {desktop && <OptionsPanel {...measures} exportBar={<ExportBar p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={exportDisabled} />} />}
         {!desktop && <MobileDock {...measures}
-          fileOptions={<FileOptions p={p} set={set} onSave={onSaveWork} disabled={exportDisabled} />}
-          exportBtn={<ExportButton onExport={onExport} loading={loading} disabled={exportDisabled} />} />}
+          exportBar={<ExportBar bare p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={exportDisabled} />} />}
       </div>
     </div>
   );

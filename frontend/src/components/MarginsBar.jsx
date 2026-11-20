@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Wand2, Copy, FileText, Ruler, Frame, Settings2, X } from "lucide-react";
+import { Wand2, Copy, FileText, Ruler, Frame, X } from "lucide-react";
 import { NumField } from "./Field";
 import { SheetFormat } from "./SheetFormat";
 
 const FIELDS = [["margin_top", "Sup."], ["margin_bottom", "Inf."], ["margin_left", "Sin."], ["margin_right", "Des."]];
 const label = "block text-[10px] font-medium uppercase tracking-wider text-slate-500";
-const head = "mb-2 font-mono text-[10px] uppercase tracking-widest text-slate-500";
 
 // Size of the selected image (cm).
 export const SelSize = ({ sel, idx, update, sizeAll }) => {
@@ -49,29 +48,28 @@ export const Margins = ({ p, set }) => (
 // PC: vertical column on the right of the preview.
 export const OptionsPanel = ({ p, set, info, sel, idx, update, sizeAll, exportBar }) => (
   <div data-testid="margins-bar" className="order-3 flex w-[290px] shrink-0 flex-col border-l border-slate-800 bg-[#111827]">
-    <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
-      <div><p className={head}>Foglio</p><SheetFormat p={p} set={set} info={info} /></div>
-      {sel && <div><p className={head}>Immagine selezionata</p><SelSize sel={sel} idx={idx} update={update} sizeAll={sizeAll} /></div>}
-      <div><p className={head}>Margini e spaziatura</p><Margins p={p} set={set} /></div>
+    <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+      <SheetFormat p={p} set={set} info={info} />
+      {sel && <SelSize sel={sel} idx={idx} update={update} sizeAll={sizeAll} />}
+      <Margins p={p} set={set} />
     </div>
     {exportBar}
   </div>
 );
 
-const TABS = [["sheet", "Foglio", FileText], ["size", "Misure", Ruler], ["margins", "Margini", Frame], ["file", "File", Settings2]];
+const TABS = [["sheet", "Foglio", FileText], ["size", "Misure", Ruler], ["margins", "Margini", Frame]];
 
 // Smartphone: icon dock at the bottom; each icon opens its options over the preview.
-export const MobileDock = ({ p, set, info, sel, idx, update, sizeAll, fileOptions, exportBtn }) => {
+export const MobileDock = ({ p, set, info, sel, idx, update, sizeAll, exportBar }) => {
   const [open, setOpen] = useState(null);
   const body = {
     sheet: <SheetFormat p={p} set={set} info={info} />,
     size: sel ? <SelSize sel={sel} idx={idx} update={update} sizeAll={sizeAll} /> : <p className="text-xs text-slate-500">Carica un'immagine.</p>,
     margins: <Margins p={p} set={set} />,
-    file: fileOptions,
   }[open];
   return (
     <div className="fixed inset-x-0 bottom-0 z-40">
-      {open && <div className="fixed inset-0 bg-black/40" onClick={() => setOpen(null)} />}
+      {open && <div className="fixed inset-0" onClick={() => setOpen(null)} />}
       {open && (
         <div data-testid={`dock-panel-${open}`} className="relative max-h-[60vh] overflow-y-auto rounded-t-xl border-t border-slate-700 bg-[#111827] px-4 pb-4 pt-3 shadow-[0_-12px_32px_rgba(0,0,0,0.6)]">
           <div className="mb-3 flex items-center justify-between">
@@ -84,11 +82,11 @@ export const MobileDock = ({ p, set, info, sel, idx, update, sizeAll, fileOption
       <div data-testid="mobile-dock" className="relative flex items-stretch gap-1 border-t border-slate-800 bg-[#111827] px-2 py-2">
         {TABS.map(([k, l, Icon]) => (
           <button key={k} data-testid={`dock-${k}-btn`} onClick={() => setOpen(open === k ? null : k)}
-            className={`flex w-14 flex-col items-center justify-center gap-0.5 rounded-md py-1 text-[10px] transition-colors ${open === k ? "bg-[#00A8E8]/15 text-[#00A8E8]" : "text-slate-400"}`}>
+            className={`flex w-12 flex-col items-center justify-center gap-0.5 rounded-md py-1 text-[10px] transition-colors ${open === k ? "bg-[#00A8E8]/15 text-[#00A8E8]" : "text-slate-400"}`}>
             <Icon size={18} />{l}
           </button>
         ))}
-        <div className="flex flex-1">{exportBtn}</div>
+        {exportBar}
       </div>
     </div>
   );

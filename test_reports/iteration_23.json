@@ -1,0 +1,22 @@
+{
+  "summary": "Frontend-only test of the new layout. PC (1920x800, 1366x768, 1024x768): margins-bar is a 290px column to the right of the preview, nothing is left under it, and the preview fills the full height (1920: 1150x700, 1366: 696x668). Sheet A4/A3/32x45/A5/custom, orientation, custom-w/h arrows, sel-width/height arrows, sel-ratio-btn, sel-size-all-btn (only with 2 images and link-all off), margin and gap arrows, margins-all-0/0.5/1 all work and the preview updates. PDF export downloaded stampa_A4_vert.pdf. Found and FIXED one bug: in the 290px column the orientation-landscape button overflowed outside the column (right edge at 1930 on a 1920 viewport, clipped, scrollWidth 302 > 289). Smartphone 390x844: mobile-dock has 4 icons plus export-btn, and there are no duplicate testids. Each panel opens over the preview; tapping the same icon, dock-close-btn or outside closes it, and switching icons swaps the panel. Changes made in the panels update the preview, and PDF export from the dock downloaded stampa_A3_oriz.pdf. The last sidebar content ends at y=748, above the dock top at 767. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SheetFormat inside the OptionsPanel column (PC)", "issue": "FIXED by testing agent: the sheet buttons and the orientation group sat on one non-wrapping row of about 302px inside a 290px column. The landscape button was clipped off the right edge. Changed the wrapper to 'min-w-0 max-w-full' and the row to 'flex flex-wrap gap-1', so orientation now wraps to a second line.", "selector": "orientation-landscape", "priority": "MEDIUM (fixed)"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": ["Review the small fix in /app/frontend/src/components/SheetFormat.jsx (wrap the orientation group in the narrow column). Optionally put sheet buttons and orientation on one line by using smaller padding."],
+  "critical_code_review_comments": [
+    "MobileDock backdrop (fixed inset-0) sits inside the z-40 container, so it covers the header too. That is fine, but tapping the backdrop over the export button area is not possible since the dock stays above. This is the intended behaviour."
+  ],
+  "updated_files": ["/app/frontend/src/components/SheetFormat.jsx"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% after fix"},
+  "seed_data_creation": "None (temp images /tmp/a.png and /tmp/b.jpg only)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Desktop breakpoint is lg (1024). Upload uses item-0-front-input; a second image uses add-images-input. link-all-switch is on by default and sel-size-all-btn appears only when it is off with 2 or more items. On mobile the scroll container is the parent of options-sidebar."
+}
