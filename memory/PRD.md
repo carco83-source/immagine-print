@@ -50,6 +50,7 @@
 - Smartphone: anteprima fissa in alto (40vh) con pulsante Riduci/Mostra, margini nelle opzioni a griglia, esportazione fissa in basso (useDesktop media query, nessun testid duplicato); PC invariato
 - Schede immagine compatte in elenco (miniatura + Modifica, Ritaglia, Testo, Riquadro, Cerchio); il clic su un'opzione apre l'editor unificato (immagine + testo e forme nella stessa anteprima); la scheda selezionata si espande; misure in cm dell'immagine selezionata nella barra in basso accanto ai margini; formato foglio sotto l'elenco
 - Riordino schede (trascina maniglia o frecce su/giù, annullabile), clic su un'immagine nell'anteprima grande per selezionarla (evidenziata), pizzica per zoom su smartphone
+- Formato foglio (A4/A3/32×45/A5/Su misura + orientamento) spostato nella barra in basso a sinistra, prima delle misure immagine e dei margini (campi margini ridotti); tolto dalla colonna sinistra
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload
