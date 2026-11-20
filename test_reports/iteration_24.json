@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only test of the full-screen mobile editor and the export options popover. All requested flows passed. SMARTPHONE 390x844: after uploading in item-0-front-input, the card stays compact (dropzone 319x96, no item-0-front-unified inside it). Each of the edit, crop, text-btn, rect and ellipse buttons opens mobile-editor as a portal on body at 0,0,390x844. The crop stage maxHeight is 439px (52% of 844). Rect and ellipse add box-K in item-0-deco-front-stage (296x421 at 100%). mobile-editor-close closes the editor. Zoom: zoom-in goes 150 to 400% and is then disabled; at 400% the image is 2341x1756 inside a scroll container (scrollWidth 2342 > clientWidth 344); zoom-out gives 350%; reset gives 100% with zoom-out disabled. A two-finger pinch sent through CDP touch events zoomed to 322%. Crop: dragging the se handle and tapping item-0-front-done closed the editor, the image became 657x486, and the main preview showed the crop. Text tab: add-rect, then move and se-resize at 100%, then move and e-resize at 150% (stage 463px wide). All of these updated the box left/top/width/height correctly. item-0-front-text-done closed the editor, the rectangle appeared in the main preview, and PDF export downloaded stampa_A4_vert.pdf. No temporary preview overlay remains. DESKTOP 1366x768: no mobile-editor and no zoom buttons. The inline item-0-front-unified editor works: crop + Fine gave 680x523, and the rect box drag moved left from 15% to 28.3%. Export popover: format-png and format-jpg get the highlighted background while the others clear; export-summary goes PDF·300, then PNG·300, then JPG·600 after changing dpi-select, then JPG·300. JPG export downloaded stampa_A4_vert.jpg. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile editor when zoomed", "issues": [
+        "Zoom (buttons and pinch) grows the content from the top-left corner instead of around the pinch centre or the current view centre, so after zooming the user has to scroll to get back to the area they were looking at.",
+        "DecoStage has touch-none and the zoomed stage fills its overflow-auto wrapper (only 24px padding), so on a real phone one-finger panning of a zoomed stage only works from that thin padding. The same applies to the zoomed crop image, where ReactCrop catches touches. Not verifiable in headless Chromium; consider a pan mode, or scrolling with one finger outside the selected box."
+      ]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional UX: keep the pinch or view centre fixed when zooming in MobileEditor (adjust scrollLeft/Top after zoom changes).",
+    "Optional UX: make one-finger panning possible on a zoomed stage or crop image (for example, let touches on empty stage areas scroll instead of only deselecting)."
+  ],
+  "critical_code_review_comments": [
+    "MobileEditor computes h from window.innerHeight once per render and does not react to rotation or resize of the viewport (minor).",
+    "DecoStage in big mode nests an overflow-auto wrapper (maxHeight h+80) inside MobileEditor's overflow-y-auto body, so there are two scroll containers. This can feel awkward on touch."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "None (temp image /tmp/a.png generated with PIL)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Deco stage testid is item-0-deco-front-stage, boxes are item-0-deco-front-stage-box-K, and handles are -box-K-{nw,n,ne,e,se,s,sw,w}. The text-tab add buttons are item-0-deco-front-add-{text,rect,ellipse,heart}. The ReactCrop handle is selected with .ord-se. Pinch can be simulated with CDP Input.dispatchTouchEvent. Segmented selection state is shown only by background colour (rgb(241,245,249)); there is no aria-pressed."
+}
