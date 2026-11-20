@@ -55,10 +55,10 @@ const LayerEditor = ({ l, k, t, onChange, onDelete, onDup, ratio }) => (
   </div>
 );
 
-export const DecoPanel = ({ item, t, set, duplex }) => {
+export const DecoPanel = ({ item, t, set, duplex, fixedSide, embedded }) => {
   const [side, setSide] = useState("front");
   const [sel, setSel] = useState(null);
-  const s = duplex ? side : "front";
+  const s = fixedSide || (duplex ? side : "front");
   const deco = item.deco || newDeco();
   const d = deco[s];
   const pt = `${t}-deco-${s}`;
@@ -75,9 +75,9 @@ export const DecoPanel = ({ item, t, set, duplex }) => {
     activateStage(`${pt}-stage`);
   };
   return (
-    <div data-testid={`${t}-deco`} className="mt-3 rounded-md border border-[#00A8E8]/25 bg-[#00A8E8]/5 p-2.5">
-      <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-[#00A8E8]">Testi, forme e sfondo</span>
-      {duplex && (
+    <div data-testid={embedded ? `${pt}-panel` : `${t}-deco`} className={embedded ? "" : "mt-3 rounded-md border border-[#00A8E8]/25 bg-[#00A8E8]/5 p-2.5"}>
+      {!embedded && <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-[#00A8E8]">Testi, forme e sfondo</span>}
+      {duplex && !fixedSide && (
         <div className="mb-2">
           <Segmented testid={`${t}-deco-side`} value={side} onChange={(v) => { setSide(v); setSel(null); }} options={[{ value: "front", label: "Fronte" }, { value: "back", label: "Retro" }]} />
         </div>

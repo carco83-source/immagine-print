@@ -16,7 +16,7 @@ const centered = (aspect, imgAspect) => {
   return { unit: "%", x: (100 - w) / 2, y: (100 - h) / 2, width: w, height: h };
 };
 
-export const ImageEditor = ({ image, aspect, testid, onDone }) => {
+export const ImageEditor = ({ image, aspect, testid, onDone, commitRef }) => {
   const [work, setWork] = useState(image);
   const [crop, setCrop] = useState(null);
   const [lock, setLock] = useState(false);
@@ -47,6 +47,14 @@ export const ImageEditor = ({ image, aspect, testid, onDone }) => {
     const out = touched ? await applyEdits(work, crop, adj, deg) : work;
     setBusy(false);
     onDone({ ...out, orig: image.orig || image });
+  };
+  // Applies pending edits without closing (used when switching to the text tab).
+  if (commitRef) commitRef.current = async () => {
+    const touched = crop || adj.brightness || adj.contrast || adj.saturation || deg;
+    if (!touched && work === image) return null;
+    const out = touched ? { ...(await applyEdits(work, crop, adj, deg)), orig: image.orig || image } : { ...work, orig: image.orig || image };
+    setWork(out); setCrop(null); setAdj(ADJ0); setDeg(0);
+    return out;
   };
   const turn = (o) => async () => {
     setBusy(true);
