@@ -1,0 +1,37 @@
+{
+  "summary": "Frontend-only Playwright test of card reordering (move up/down buttons, HTML5 drag and drop, undo), tile-click selection in the sheet preview, per-image size after picking a tile, two-finger pinch zoom on mobile (CDP touch emulation), and the PDF export order. Tested at 1920x1080 and 390x844 with 3 PIL images (red, green, blue, 800x1200). All 7 requested features pass. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile, after tapping a tile", "issues": ["On mobile, scrollIntoView({block:'nearest'}) scrolls the selected card, but its header (title and move buttons) can end up under the sticky 40vh preview. Consider scroll-margin-top on the cards (about 45vh on mobile) or block:'center'."]},
+      {"screen": "Pinch zoom", "issues": ["Zoom is not anchored to the pinch centre: the scroll position stays where it was, so the zoomed area drifts away from the fingers. This is a nice-to-have."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "LOW (UX): add scroll-margin-top to the cards on mobile so the selected card is not hidden under the sticky preview after a tile tap",
+    "LOW: optional - anchor the pinch zoom to the midpoint between the fingers"
+  ],
+  "critical_code_review_comments": [
+    "Controls onDrop: when isCard(e) is true but drag is null (for example, a card dragged from another tab or window), move(null, i) runs and splice(null,1) moves item 0. Guard with `drag !== null`.",
+    "ImageDrop onDrop does not stop propagation. It calls handleAll(e.dataTransfer.files) even for card drags (an empty file list, so harmless). File drops bubble to the card wrapper, which correctly ignores them because isCard is false.",
+    "If the user never clicked a card (selId null), the selection is items[0] by position. After a reorder, the selected or expanded card becomes whichever image is now first, rather than following the image. Consider setting selId on load so the selection always follows the id."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% (7/7 requested features)"},
+  "verified_passing": [
+    "Uploading 3 images and turning the link switch OFF: every card has item-N-drag with draggable=true. item-0-move-up is disabled, item-2-move-down is disabled, and the others are enabled.",
+    "Clicking item-2-move-up gives the card order [A,C,B] by image src. The letters are re-assigned A/B/C by position, and the preview tile image hrefs follow the same order. undo-btn restores the original card and tile order.",
+    "Drag and drop via synthetic DragEvents with a shared DataTransfer: dragging item-0-drag onto item-2 gives [B,C,A] in both the cards and the tiles.",
+    "Dropping a PNG File on item-1-front-dropzone replaces B's image only. There are still 3 cards and no reorder.",
+    "Clicking tile-2: sel-size-name shows 'Immagine C', the width/height inputs show 9.5/13.5, item-2 gets the #00A8E8 border and expands (copies visible, other cards collapsed), and tile-selected-2 is present. Setting the width to 6 changes only C. After B is selected with copies x2, tile-selected-1 and tile-selected-2 appear on both of B's tiles. After a reorder, the selection follows the image id.",
+    "PDF export downloads stampa_A4_vert.pdf. The captured FormData after the reorder had files front_0:t_c.png, front_1:t_a.png and front_2:t_b.png, and params item widths [5, 9.5, 9.5], matching the new card order.",
+    "Mobile 390x844 with touch emulation: pinch out 100% to 300%, then clamped at 400%. Pinch in clamped at 50%. Page visualViewport.scale stayed 1, so no native zoom. One-finger drag scrolled preview-scroll (scrollTop 0 to 129). The move-down button works with a tap. Tapping tile-2 selects C. No horizontal overflow (scrollWidth 390)."
+  ],
+  "seed_data_creation": "None. Only the files /tmp/t_a.png, /tmp/t_b.png and /tmp/t_c.png were created.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Synthetic DnD: dispatch dragstart on item-0-drag with new DataTransfer(), then dragover and drop on the item-N wrapper with the same dt. For pinch, use CDP Emulation.setTouchEmulationEnabled + Input.dispatchTouchEvent at the preview-scroll centre. To check the export order, patch XMLHttpRequest.prototype.send to capture the FormData."
+}

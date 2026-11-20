@@ -18,7 +18,7 @@ export const ItemCard = ({ item, i, p, onSave, update, remove, canRemove, onMany
   const fill = () => set({ copies: Math.max(1, capacity(...tileSize(item, p), p)) });
 
   return (
-    <div ref={box} data-testid={t} onClick={onSelect}
+    <div ref={box} data-testid={t} onClick={onSelect} style={{ scrollMarginTop: window.innerWidth < 1024 ? "46vh" : 8 }}
       className={`rounded-md border p-2.5 transition-colors ${selected ? "border-[#00A8E8] bg-[#0F1A2A] shadow-[0_0_0_1px_rgba(0,168,232,0.35)]" : "cursor-pointer border-slate-800 bg-[#0F1520] hover:border-slate-600"}`}>
       <div className="mb-2 flex items-center justify-between">
         {count > 1 && (
