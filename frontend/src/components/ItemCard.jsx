@@ -1,4 +1,5 @@
-import { Minus, Plus, Trash2, Maximize } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Minus, Plus, Trash2, Maximize, GripVertical, ChevronUp, ChevronDown } from "lucide-react";
 import { ImageDrop } from "./ImageDrop";
 import { FitSelect, Segmented } from "./Field";
 import { Switch } from "./ui/switch";
@@ -6,7 +7,9 @@ import { capacity, tileSize } from "../lib/layout";
 import { TagText } from "./TagPanel";
 import { DecoPanel } from "./DecoPanel";
 
-export const ItemCard = ({ item, i, p, onSave, update, remove, canRemove, onMany, selected, onSelect }) => {
+export const ItemCard = ({ item, i, p, onSave, update, remove, canRemove, onMany, selected, onSelect, count, onMove, onDragStart, onDragEnd }) => {
+  const box = useRef(null);
+  useEffect(() => { if (selected) box.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [selected]);
   const t = `item-${i}`;
   const set = (patch) => update(item.id, patch);
   const [w] = tileSize(item, p);
@@ -15,10 +18,20 @@ export const ItemCard = ({ item, i, p, onSave, update, remove, canRemove, onMany
   const fill = () => set({ copies: Math.max(1, capacity(...tileSize(item, p), p)) });
 
   return (
-    <div data-testid={t} onClick={onSelect}
+    <div ref={box} data-testid={t} onClick={onSelect}
       className={`rounded-md border p-2.5 transition-colors ${selected ? "border-[#00A8E8] bg-[#0F1A2A] shadow-[0_0_0_1px_rgba(0,168,232,0.35)]" : "cursor-pointer border-slate-800 bg-[#0F1520] hover:border-slate-600"}`}>
       <div className="mb-2 flex items-center justify-between">
-        <span data-testid={`${t}-title`} className={`font-mono text-[11px] ${selected ? "text-[#00A8E8]" : "text-slate-400"}`}>
+        {count > 1 && (
+          <span className="mr-1 flex shrink-0 items-center">
+            <span data-testid={`${t}-drag`} draggable onDragStart={onDragStart} onDragEnd={onDragEnd} title="Trascina per cambiare l'ordine"
+              className="cursor-grab rounded-sm p-0.5 text-slate-500 hover:text-white active:cursor-grabbing"><GripVertical size={14} /></span>
+            <button data-testid={`${t}-move-up`} disabled={i === 0} onClick={(e) => { e.stopPropagation(); onMove(-1); }} title="Sposta su"
+              className="rounded-sm p-0.5 text-slate-500 hover:text-white disabled:opacity-25"><ChevronUp size={13} /></button>
+            <button data-testid={`${t}-move-down`} disabled={i === count - 1} onClick={(e) => { e.stopPropagation(); onMove(1); }} title="Sposta giù"
+              className="rounded-sm p-0.5 text-slate-500 hover:text-white disabled:opacity-25"><ChevronDown size={13} /></button>
+          </span>
+        )}
+        <span data-testid={`${t}-title`} className={`mr-auto truncate font-mono text-[11px] ${selected ? "text-[#00A8E8]" : "text-slate-400"}`}>
           Immagine {String.fromCharCode(65 + i)} <span className="text-slate-500">· {item.width} × {item.height} cm · ×{item.copies}</span>
         </span>
         {canRemove && (

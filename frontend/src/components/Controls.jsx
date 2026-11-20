@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Plus, Link2 } from "lucide-react";
 import { Switch } from "./ui/switch";
 import { Section } from "./Field";
@@ -7,8 +7,11 @@ import { Templates } from "./Templates";
 import { Works } from "./Works";
 import { SheetFormat } from "./SheetFormat";
 
-export const Controls = ({ p, set, items, update, remove, addFiles, fillFiles, linkAll, setLinkAll, selId, setSelId, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }) => {
+export const Controls = ({ p, set, items, update, remove, move, addFiles, fillFiles, linkAll, setLinkAll, selId, setSelId, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }) => {
   const ref = useRef(null);
+  const [drag, setDrag] = useState(null);
+  const [over, setOver] = useState(null);
+  const isCard = (e) => e.dataTransfer.types.includes("application/x-card");
   return (
     <>
       <Section n={1} title="Immagini">
@@ -25,8 +28,15 @@ export const Controls = ({ p, set, items, update, remove, addFiles, fillFiles, l
         )}
         <div className="grid items-start gap-2">
           {items.map((it, i) => (
-            <ItemCard key={it.id} item={it} i={i} p={p} onSave={onSaveTemplate} update={update} remove={remove} canRemove={items.length > 1} onMany={fillFiles}
-              selected={it.id === selId} onSelect={() => setSelId(it.id)} />
+            <div key={it.id} className={`rounded-md transition-shadow ${over === i && drag !== null && drag !== i ? "shadow-[0_-3px_0_0_#00A8E8]" : ""} ${drag === i ? "opacity-50" : ""}`}
+              onDragOver={(e) => { if (isCard(e)) { e.preventDefault(); setOver(i); } }}
+              onDrop={(e) => { if (isCard(e)) { e.preventDefault(); move(drag, i); } setDrag(null); setOver(null); }}>
+              <ItemCard item={it} i={i} p={p} onSave={onSaveTemplate} update={update} remove={remove} canRemove={items.length > 1} onMany={fillFiles}
+                selected={it.id === selId} onSelect={() => setSelId(it.id)} count={items.length}
+                onMove={(d) => move(i, i + d)}
+                onDragStart={(e) => { e.dataTransfer.setData("application/x-card", String(i)); e.dataTransfer.effectAllowed = "move"; setDrag(i); }}
+                onDragEnd={() => { setDrag(null); setOver(null); }} />
+            </div>
           ))}
         </div>
         <input ref={ref} type="file" accept="image/*" multiple hidden data-testid="add-images-input"

@@ -2,7 +2,7 @@ import { backTiles, cutLines, innerCrosses } from "../lib/layout";
 
 const ASPECT = { cover: "xMidYMid slice", contain: "xMidYMid meet", stretch: "none" };
 
-export const SheetPreview = ({ info, page, p, items, side, tagUrls = {}, uid = "" }) => {
+export const SheetPreview = ({ info, page, p, items, side, tagUrls = {}, uid = "", onPick, selIdx = -1 }) => {
   const tid = (x) => (uid ? undefined : x);
   const isBack = side === "back";
   const { W, H } = info;
@@ -20,7 +20,8 @@ export const SheetPreview = ({ info, page, p, items, side, tagUrls = {}, uid = "
         const img = tagUrl ? { url: tagUrl } : isBack ? it?.back : it?.front;
         const round = items[t.idx]?.shape === "round";
         return (
-          <g key={i} transform={rotate ? `rotate(180 ${t.x + t.w / 2} ${t.y + t.h / 2})` : undefined}>
+          <g key={i} transform={rotate ? `rotate(180 ${t.x + t.w / 2} ${t.y + t.h / 2})` : undefined}
+            data-testid={tid(onPick ? `tile-${i}` : undefined)} onClick={onPick ? () => onPick(t.idx) : undefined} style={onPick ? { cursor: "pointer" } : undefined}>
             {round && (
               <clipPath id={`clip-${uid}${side}-${i}`}>
                 <ellipse cx={t.x + t.w / 2} cy={t.y + t.h / 2} rx={t.w / 2} ry={t.h / 2} />
@@ -42,6 +43,10 @@ export const SheetPreview = ({ info, page, p, items, side, tagUrls = {}, uid = "
             <text x={t.x + 0.2} y={t.y + 0.5} fontSize={0.38} fontFamily="JetBrains Mono, monospace" fill={isBack ? "#9333EA" : "#0B0F17"} opacity={0.6}>
               {String.fromCharCode(65 + t.idx)}
             </text>
+            {t.idx === selIdx && (
+              <rect data-testid={tid(`tile-selected-${i}`)} x={t.x + 0.04} y={t.y + 0.04} width={Math.max(0, t.w - 0.08)} height={Math.max(0, t.h - 0.08)}
+                fill="#00A8E8" fillOpacity={0.12} stroke="#00A8E8" strokeWidth={0.08} pointerEvents="none" />
+            )}
           </g>
         );
       })}

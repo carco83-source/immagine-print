@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useHistory } from "./lib/useHistory";
 import { Toolbar } from "./components/Toolbar";
 import { EraserDialog } from "./components/EraserDialog";
@@ -32,6 +32,7 @@ const DEFAULTS = {
 
 let uid = 0;
 const newItem = (front = null) => ({ id: ++uid, front, back: null, copies: 1, width: 9.5, height: 13.5, fit: "cover", shape: "rect", outline: true, tag: false, frontTxt: newTxt({ pos: "left", on: false }), backTxt: newTxt(), deco: newDeco() });
+const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
 const fmtPatch = (f) => (!f ? {} : f.id === "tag" ? { tag: true, width: f.w, height: f.h, shape: "rect" } : { tag: false, width: f.w, height: f.h });
 const thumbOf = (img) => {
   const cv = document.createElement("canvas");
@@ -53,6 +54,7 @@ export default function App() {
   const [eraser, setEraser] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [mini, setMini] = useState(false);
+  const pinch = useRef(null);
   const desktop = useDesktop();
   const snap = useMemo(() => ({ p, items }), [p, items]);
   const { undo, redo, canUndo, canRedo } = useHistory(snap, (s) => { setP(s.p); setItems(s.items); });
@@ -83,6 +85,12 @@ export default function App() {
   });
   const fromFirst = (s, it) => (linkAll && s[0] ? { ...it, ...shared(s[0]) } : it);
   const remove = (id) => setItems((s) => s.filter((it) => it.id !== id));
+  const move = (from, to) => setItems((s) => {
+    if (to < 0 || to >= s.length || from === to) return s;
+    const n = [...s];
+    n.splice(to, 0, n.splice(from, 1)[0]);
+    return n;
+  });
   const [fmt, setFmt] = useState(null);
   const activeFmt = fmt && items.every((it) => it.width === fmt.w && it.height === fmt.h && !!it.tag === (fmt.id === "tag")) ? fmt : null;
   const pickFormat = (f) => {
@@ -237,7 +245,7 @@ export default function App() {
         <aside data-testid="options-sidebar" className="order-2 flex w-full min-w-0 flex-col border-r border-slate-800 bg-[#111827] lg:order-1 lg:w-1/4 lg:min-w-[380px] lg:overflow-y-auto">
           <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onTool={setEraser} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
           {!desktop && marginsBar}
-          <Controls {...{ p, set, items, update, remove, addFiles, fillFiles, linkAll, setLinkAll, selId: sel?.id, setSelId, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
+          <Controls {...{ p, set, items, update, remove, move, addFiles, fillFiles, linkAll, setLinkAll, selId: sel?.id, setSelId, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
           {!desktop && <div className="h-32" />}
         </aside>
 
@@ -274,10 +282,15 @@ export default function App() {
             )}
           </div>
           <div data-testid="preview-scroll" className={`relative min-h-0 flex-1 overflow-auto p-3 ${mini && !desktop ? "hidden" : ""}`}
+            style={{ touchAction: "pan-x pan-y" }}
+            onTouchStart={(e) => { if (e.touches.length === 2) pinch.current = { d: dist(e.touches), z: zoom }; }}
+            onTouchMove={(e) => { if (e.touches.length === 2 && pinch.current) setZoom(Math.min(4, Math.max(0.5, +(pinch.current.z * dist(e.touches) / pinch.current.d).toFixed(2)))); }}
+            onTouchEnd={(e) => { if (e.touches.length < 2) pinch.current = null; }}
             onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); zoomBy(e.deltaY < 0 ? 0.25 : -0.25); } }}>
             <div key={`${p.sheet}${p.orientation}${showBack}${page}`} className="sheet-enter mx-auto flex items-center justify-center"
               style={{ height: `${zoom * 100}%`, width: zoom > 1 ? `${zoom * 100}%` : "100%" }}>
-              <SheetPreview info={info} page={info.pages[page] || []} p={clean} items={items} side={showBack ? "back" : "front"} tagUrls={tagUrls} />
+              <SheetPreview info={info} page={info.pages[page] || []} p={clean} items={items} side={showBack ? "back" : "front"} tagUrls={tagUrls}
+                selIdx={items.length > 1 ? selIdx : -1} onPick={(idx) => items[idx] && setSelId(items[idx].id)} />
             </div>
             {info.unfit > 0 && (
               <div data-testid="no-fit-warning" className="sticky bottom-2 left-1/2 mx-auto w-fit rounded-md border border-amber-500/40 bg-[#111827]/90 px-4 py-2 text-xs text-amber-300">
