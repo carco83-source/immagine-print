@@ -14,7 +14,7 @@ const ACTIONS = [
   ["ellipse", "Cerchio", Circle, "text", "ellipse", "#00A8E8"],
 ];
 
-export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspect, decoPanel }) => {
+export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspect, fit, decoPanel }) => {
   const ref = useRef(null);
   const [editing, setEditing] = useState(null);
   const desktop = useDesktop();
@@ -73,7 +73,9 @@ export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspe
         className={`relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-slate-900 ${image ? "" : "cursor-pointer"}`}>
         {badge}
         {image ? (
-          <img data-testid={`${testid}-mini-preview`} src={image.url} alt="" className="max-h-full max-w-full object-contain" />
+          <div className="overflow-hidden bg-white" style={aspect > 0 ? { aspectRatio: aspect, width: aspect >= 1 ? "100%" : "auto", height: aspect >= 1 ? "auto" : "100%" } : undefined}>
+            <img data-testid={`${testid}-mini-preview`} src={image.url} alt="" className="h-full w-full" style={{ objectFit: { cover: "cover", contain: "contain", stretch: "fill" }[fit] || "contain" }} />
+          </div>
         ) : (
           <div className="flex flex-col items-center gap-0.5 text-slate-500 group-hover:text-slate-300">
             <ImagePlus size={18} strokeWidth={1.5} />

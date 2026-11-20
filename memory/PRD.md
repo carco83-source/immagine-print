@@ -58,6 +58,7 @@
 - Smartphone: editor (modifica, ritaglio, testo, forme) a schermo intero al posto dell'anteprima provvisoria nella scheda, zoom 100–400% con pulsanti e due dita (anche spostamento con due dita)
 - Gomma: cancella in bianco (predefinito) o trasparente; "Scarica PNG" scarica l'immagine con le parti trasparenti
 - Testo scritto direttamente nel riquadro sull'anteprima (secondo tocco = scrivi; nuovo testo già in scrittura); nel pannello restano solo le opzioni di stile
+- Riempi/Adatta/Deforma più visibili: avviso quando la foto ha quasi le proporzioni del riquadro, miniatura della scheda con forma e adattamento reali, zona vuota di "Adatta" in grigio chiaro nell'anteprima (non in stampa)
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

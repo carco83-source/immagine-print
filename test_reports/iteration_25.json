@@ -1,0 +1,38 @@
+{
+  "summary": "Investigated the bug report 'su smartphone il deforma riempi o adatta non funziona'. Tests ran on a 390x844 context with has_touch, is_mobile and DPR 2-3, using real tap(). The fit switching WORKS in every requested flow: the active button changes, the main SVG <image> preserveAspectRatio switches slice/meet/none, the preview pixels change, and the PNG export reflects the chosen fit. Flows: (a) a 1200x400 wide image, (b) a 3000x4000 JPEG, (c) a JPEG with EXIF orientation=6, (d) after adding text (composed data: URL path), (e) after crop + Fine, (f) 2 images with link-all on (fit propagates to both) and off (only B changes). Taps are not intercepted: elementFromPoint at each button centre returns the button itself. The buttons sit at y~735, between the sticky preview bottom (436) and the dock top (784). EXIF-6 is shown upright in the SVG preview (Chromium) and in the export (server exif_transpose). ROOT CAUSE FOUND: with a typical phone photo (3:4) in the default 9.5x13.5 box, the three modes are visually indistinguishable on a phone. The preview tile is only 99x141 CSS px. Adatta adds a 4.3 CSS px white strip at top and bottom, and that strip is white on a white sheet with no tile background, so it is invisible. Deforma changes the yellow circle width by 2 px (35->33). Riempi crops about 3 px per side. The card thumbnail next to the buttons (item-0-front-mini-preview, object-contain) never changes with fit. The requested new hint item-0-fit-hint is NOT IMPLEMENTED: no 'fit-hint' string exists anywhere in /app/frontend/src, and the count is 0 for the 3000x4000 photo.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ItemCard FitSelect", "issue": "item-0-fit-hint (shown when the photo ratio is within 8% of the box ratio) does not exist in the code. ItemCard.jsx line 67 renders only <FitSelect>, and a grep for fit-hint in src returns nothing. The briefing says it was added, but the change is not saved or was not applied.", "selector": "[data-testid='item-0-fit-hint']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile preview (sheet-preview-front)", "issues": [
+        "With a 3:4 phone photo in the 9.5x13.5 box, Riempi, Adatta and Deforma differ by only 2-4 CSS px on a 99x141 px tile. Users see no change, which is the most likely cause of the customer report.",
+        "Adatta letterbox bars are white on the white sheet, so they are invisible in the preview. Consider a light grey or checker tile background, or a dashed tile outline, so the empty area is visible.",
+        "The card thumbnail (ImageDrop mini-preview, object-contain) is the visual closest to the fit buttons on mobile but ignores item.fit. Consider rendering it at the box aspect ratio with the chosen fit.",
+        "If the preview is collapsed ('Riduci', mini mode), the user gets no visual feedback at all when tapping the fit buttons."
+      ]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_fit_modes.py", "/app/test_reports/pytest/fit_modes.xml"],
+  "action_items": [
+    "Implement item-${i}-fit-hint in ItemCard (below FitSelect). Show it when |imgRatio/boxRatio - 1| < 0.08, using the front image w/h (EXIF-aware naturalWidth is fine), and hide it for a 1200x400 image in 9.5x13.5. The text should explain that the three options look nearly identical.",
+    "Make the Adatta empty area visible in the preview: give the tile a background (e.g. #E5E7EB or a checker pattern) under the <image> when fit=contain, or draw a stronger tile outline. Export can stay white.",
+    "Optional: make the card mini-preview reflect fit (a box at item.width/item.height aspect, with object-cover/contain/fill to match the fit), so feedback sits right next to the buttons on a phone."
+  ],
+  "critical_code_review_comments": [
+    "SheetPreview: preserveAspectRatio is correct for cover/contain/stretch. On the composed path it is 'none', which is correct because composeSide already applies drawFit.",
+    "useTagPreviews includes it.fit in its key, so the composed preview re-renders on fit change. Verified.",
+    "Backend prepare_tile and flatten (exif_transpose) handle EXIF correctly. Verified with an orientation=6 JPEG for all three fits.",
+    "Risk on real phones, not fit-specific: loadForPrint/hasCheckerboard draws the full-resolution image to a canvas and calls getImageData. 48MP-108MP photos (iPhone Pro 48MP mode, Samsung 108MP) exceed the iOS Safari canvas area limit (~16.7M px), so the upload may fail silently. Consider downscaling the sample canvas for detection.",
+    "Risk: Android HEIC photos cannot be decoded by Chrome in <img>, so loadImage rejects and the user gets no error toast."
+  ],
+  "updated_files": ["/app/backend/tests/test_fit_modes.py (new)"],
+  "success_rate": {"backend": "100% (7/7 fit/EXIF export tests)", "frontend": "Fit switching 100% across all flows. The fit-hint feature is missing (0%)."},
+  "seed_data_creation": "None. No DB records created; test images were generated in /tmp/fitimg.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Test images are generated by /tmp/fitimg/mk.py: wide.png (red|green+black circle|blue), phone.jpg (3000x4000, red top/blue bottom/yellow circle) and phone_exif6.jpg (stored 4000x3000 with orientation 6). The browser tool can read /tmp files and the PIL helper /tmp/fitimg/helpers.py (tile_profile). Create the mobile context with page.context.browser.new_context(has_touch=True, is_mobile=True, viewport 390x844) and use locator.tap(). Export PNG flow: export-options-btn -> format-png -> tap outside -> export-btn (expect_download). The single 9.5x13.5 tile is centred on A4, at about x 5.74 cm and y 8.1 cm. Customer case: no customer records exist (no DB/auth); I could not reproduce on a real iOS/Android device. WebKit/Safari was not tested because only Chromium is available.",
+  "rca of the issue": "Repro: phone 390x844 with touch, upload a 3000x4000 photo, tap Riempi/Adatta/Deforma. The state and the export do change, but the visible preview changes by at most 4 CSS px (a white strip on a white sheet) or 2 px of distortion, so the user perceives 'non funziona'. With a 1200x400 image the change is obvious. Mitigation: add the fit-hint (still missing), make the contain empty area visible, and optionally reflect fit in the card thumbnail."
+}

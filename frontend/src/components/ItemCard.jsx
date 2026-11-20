@@ -41,9 +41,9 @@ export const ItemCard = ({ item, i, p, onSave, update, remove, canRemove, onMany
         )}
       </div>
       <div className="grid grid-cols-1 gap-1.5">
-        <ImageDrop label="Fronte" image={item.front} onChange={(v) => set({ front: v })} onMany={(files) => onMany(item.id, files)} testid={`${t}-front`} accent="#2563EB" aspect={item.width / item.height}
+        <ImageDrop label="Fronte" image={item.front} onChange={(v) => set({ front: v })} onMany={(files) => onMany(item.id, files)} testid={`${t}-front`} accent="#2563EB" aspect={item.width / item.height} fit={item.fit}
           decoPanel={<DecoPanel item={item} t={t} set={set} fixedSide="front" embedded />} />
-        {p.duplex && !item.tag && <ImageDrop label="Retro" image={item.back} onChange={(v) => set({ back: v })} testid={`${t}-back`} accent="#9333EA" aspect={item.width / item.height}
+        {p.duplex && !item.tag && <ImageDrop label="Retro" image={item.back} onChange={(v) => set({ back: v })} testid={`${t}-back`} accent="#9333EA" aspect={item.width / item.height} fit={item.fit}
           decoPanel={<DecoPanel item={item} t={t} set={set} fixedSide="back" embedded />} />}
         {p.duplex && item.tag && (
           <div data-testid={`${t}-back-text-slot`} className="flex h-28 items-center justify-center self-start rounded-md border border-dashed border-[#9333EA]/40 bg-[#0B0F17] px-2 text-center text-[10px] text-purple-300">
@@ -65,6 +65,11 @@ export const ItemCard = ({ item, i, p, onSave, update, remove, canRemove, onMany
         )}
       </div>
       <FitSelect testid={`${t}-fit`} value={item.fit} onChange={(v) => set({ fit: v })} />
+      {item.front && Math.abs((item.front.w / item.front.h) / (item.width / item.height) - 1) < 0.08 && (
+        <p data-testid={`${t}-fit-hint`} className="mt-1.5 text-[10px] leading-snug text-amber-300/90">
+          La foto ha quasi le stesse proporzioni del riquadro ({item.width} × {item.height} cm): Riempi, Adatta e Deforma danno un risultato quasi identico. Cambia le misure o ritaglia la foto per vedere la differenza.
+        </p>
+      )}
       <div className="mt-3 flex items-end gap-2">
         <div>
           <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-wider text-slate-500">Copie</span>

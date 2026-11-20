@@ -29,7 +29,10 @@ export const SheetPreview = ({ info, page, p, items, side, tagUrls = {}, uid = "
             )}
             <g clipPath={round ? `url(#clip-${uid}${side}-${i})` : undefined}>
               {img ? (
-                <image href={img.url} x={t.x} y={t.y} width={t.w} height={t.h} preserveAspectRatio={tagUrl ? "none" : ASPECT[it.fit]} />
+                <>
+                  {!tagUrl && it.fit === "contain" && <rect x={t.x} y={t.y} width={t.w} height={t.h} fill="#F1F5F9" />}
+                  <image href={img.url} x={t.x} y={t.y} width={t.w} height={t.h} preserveAspectRatio={tagUrl ? "none" : ASPECT[it.fit]} />
+                </>
               ) : (
                 <rect x={t.x} y={t.y} width={t.w} height={t.h} fill="#E5E7EB" />
               )}
