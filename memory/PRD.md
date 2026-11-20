@@ -51,6 +51,7 @@
 - Schede immagine compatte in elenco (miniatura + Modifica, Ritaglia, Testo, Riquadro, Cerchio); il clic su un'opzione apre l'editor unificato (immagine + testo e forme nella stessa anteprima); la scheda selezionata si espande; misure in cm dell'immagine selezionata nella barra in basso accanto ai margini; formato foglio sotto l'elenco
 - Riordino schede (trascina maniglia o frecce su/giù, annullabile), clic su un'immagine nell'anteprima grande per selezionarla (evidenziata), pizzica per zoom su smartphone
 - Formato foglio (A4/A3/32×45/A5/Su misura + orientamento) spostato nella barra in basso a sinistra, prima delle misure immagine e dei margini (campi margini ridotti); tolto dalla colonna sinistra
+- Biglietto bomboniera: testo adattato automaticamente con margine minimo 3 mm dalle linee di taglio (misura reale dei glifi), cursore "Dimensione testo" (20–100%, Auto)
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

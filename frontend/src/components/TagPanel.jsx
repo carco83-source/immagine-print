@@ -32,14 +32,14 @@ export const TagText = ({ item, t, set, p, onSave }) => {
     <>
       <TextEditor t={`${t}-back-txt`} title="Testo retro (a destra, 45×25 mm)" accent="#9333EA"
         cfg={item.backTxt} onChange={(patch) => set({ backTxt: { ...item.backTxt, ...patch } })} placeholder={"Marco & Giulia\n12 Giugno 2026"}
-        safeNote="Si adatta da solo allo spazio e resta sempre ad almeno 3 mm dalla linea di taglio. Puoi solo rimpicciolirlo." />
+        safeNote="Si adatta da solo allo spazio e resta sempre ad almeno 3 mm dalla linea di taglio. Puoi solo rimpicciolirlo. Per frasi lunghe vai a capo con Invio: il testo diventa più grande." />
       <label className="mt-3 flex cursor-pointer items-center justify-between rounded-md border border-slate-800 px-3 py-2 text-xs text-slate-300">
         <span>Aggiungi testo anche sul fronte</span>
         <Switch data-testid={`${t}-front-txt-switch`} checked={!!item.frontTxt.on} onCheckedChange={(v) => set({ frontTxt: { ...item.frontTxt, on: v } })} />
       </label>
       {item.frontTxt.on && (
         <TextEditor t={`${t}-front-txt`} title="Testo fronte" accent="#2563EB" showPos
-          cfg={item.frontTxt} onChange={(patch) => set({ frontTxt: { ...item.frontTxt, ...patch } })} placeholder="Grazie!" safeNote="Si adatta da solo allo spazio e resta sempre ad almeno 3 mm dalla linea di taglio. Puoi solo rimpicciolirlo." />
+          cfg={item.frontTxt} onChange={(patch) => set({ frontTxt: { ...item.frontTxt, ...patch } })} placeholder="Grazie!" safeNote="Si adatta da solo allo spazio e resta sempre ad almeno 3 mm dalla linea di taglio. Puoi solo rimpicciolirlo. Per frasi lunghe vai a capo con Invio: il testo diventa più grande." />
       )}
       {!p.duplex && <p className="mt-2 text-[10px] text-amber-400">Attiva Fronte / Retro per stampare il testo del retro.</p>}
       <div className="mt-2 flex gap-2">

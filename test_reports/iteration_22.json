@@ -1,0 +1,36 @@
+{
+  "summary": "Frontend-only test of the bomboniera tag text: auto-fit, the 3 mm safe margin and the scale slider, for back and front text. I exported duplex PNG ZIPs at 300 dpi and measured the 1063x295 tile with PIL; 3 mm is 35.4 px. FOUND AND FIXED A CRITICAL BUG in drawText: ctx.textAlign was set after measureText. The measurements were therefore taken with the default 'start' alignment, and the clamp then shifted the longest line of centred or right-aligned text out of its zone. Centred text (the default) spanned tile x 337-821 across the centre line, and right-aligned text ended up entirely in the LEFT half (x 106-566). Left alignment was correct. After the one-line fix, I re-ran 15 exports and all of them keep at least 35 px from the top, bottom, right edge and centre line: Edwardian, Alex Brush and Times bold+italic, multi-line and long single line, left/centre/right alignment, scale 50%, and front text in 'left' and 'over' positions. Deco text layers still render inside their boxes. The back preview shows the text in the right half, and PDF export works. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "lib/tag.js drawText", "issue": "FIXED by testing agent: textAlign was applied after measuring, so the actualBoundingBoxLeft/Right values were relative to 'start'. Wide centred lines were shifted left by about half their width, across the centre line (violating 3 mm and leaving the right half), and right-aligned text landed in the left half. The same bug also affected deco text layers that use centre or right alignment.", "selector": "item-0-back-txt-align-center / -right", "priority": "CRITICAL (fixed)"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Back text, long single line", "issues": ["There is no automatic line wrapping. A long sentence such as 'Grazie di cuore per aver condiviso con noi questo giorno' fits the width but is only about 17-33 px tall at 300 dpi (about 1.5-2.8 mm), which is barely readable. Consider auto-wrapping into 2-3 lines when that gives a larger font, or adding a hint to use Enter for new lines."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Review the fix in /app/frontend/src/lib/tag.js: ctx.textAlign = c.align is now set inside measure(), before measureText",
+    "LOW (UX): auto-wrap long single-line text, or show a hint, so the font is not tiny"
+  ],
+  "critical_code_review_comments": [
+    "drawText: the font size is computed from a measurement at 100 px and assumed to scale linearly. Glyph hinting can make it differ by about 1 px (the right gap measured 34-35 px against 35.4). That is acceptable, but a 1-2 px extra epsilon on pad would guarantee >= 3 mm.",
+    "Deco layers call drawText without `safe`, so their padding is 10% of min(w,h). That is fine, but they do not offer the scale slider (no safeNote passed), which is a feature-parity gap if the user expects it there too."
+  ],
+  "updated_files": ["/app/frontend/src/lib/tag.js"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% after fix (before fix: centre/right alignment failed the 3 mm and zone requirement)"},
+  "verified_passing": [
+    "format-tag sets 9x2.5 cm with duplex on. item-0-back-txt-safe-note is visible, and item-0-back-txt-scale-auto shows 'Auto' at 100.",
+    "Back text gaps in px (centre line / right edge / top / bottom). Multi-line Edwardian: 38/35/51/50. Bold Edwardian: 40/35/50/49. Alex Brush: 38/35/77/76. Times bold+italic: 36/35/76/75. Long line Edwardian: 38/39/131/130. Long line Alex Brush: 38/36. Long line Times bold+italic: 36/35. Left, centre and right alignment all OK.",
+    "The scale slider at 50 shows '50%' and halves the text (width 457 to 228 px, still centred in the right half). Clicking scale-auto goes back to 'Auto' (100).",
+    "Front text with pos left: left half, gaps left 38 / centre 36 / top 51 / bottom 50. Pos over: right half, centre 38 / right 36. The front scale slider at 50 shows '50%' and halves the text.",
+    "Deco text layer (item-0-front-text-btn, item-0-deco-front-layer-0-txt-textarea) renders centred inside its box in the stage and in the sheet preview.",
+    "The back preview tile shows the text in the right half. PDF export downloads a valid stampa_A4_vert.pdf."
+  ],
+  "seed_data_creation": "None. Only temp files in /tmp (front.png, the exported ZIPs).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "PNG duplex export gives a ZIP with fronte.png and retro.png (A4 at 300 dpi is 2480x3508). Find the front tile from the red image area (right half). The back tile is mirrored: bx0 = W-1-front_x1, at the same y. Treat text pixels as max channel < 120. The analysis script was /tmp/analyze2.py. The preview side toggle is a button named 'Retro'; it has no view-back testid in the DOM."
+}

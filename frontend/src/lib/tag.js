@@ -72,6 +72,8 @@ export function drawText(ctx, c, x, y, w, h, safe) {
   if (aw <= 0 || ah <= 0) return;
   const measure = (s) => {
     ctx.font = fontCss(c, s);
+    ctx.textAlign = c.align; // bounding-box left/right are relative to the current alignment
+
     const m = lines.map((l) => ctx.measureText(l || " "));
     const asc = Math.max(...m.map((x) => x.actualBoundingBoxAscent || s * 0.8));
     const desc = Math.max(...m.map((x) => x.actualBoundingBoxDescent || s * 0.2));
