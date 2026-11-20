@@ -31,17 +31,17 @@ export const TagText = ({ item, t, set, p, onSave }) => {
   return (
     <>
       <TextEditor t={`${t}-back-txt`} title="Testo retro (a destra, 45×25 mm)" accent="#9333EA"
-        cfg={item.backTxt} onChange={(patch) => set({ backTxt: { ...item.backTxt, ...patch } })} placeholder={"Marco & Giulia\n12 Giugno 2026"} />
+        cfg={item.backTxt} onChange={(patch) => set({ backTxt: { ...item.backTxt, ...patch } })} placeholder={"Marco & Giulia\n12 Giugno 2026"}
+        safeNote="Si adatta da solo allo spazio e resta sempre ad almeno 3 mm dalla linea di taglio. Puoi solo rimpicciolirlo." />
       <label className="mt-3 flex cursor-pointer items-center justify-between rounded-md border border-slate-800 px-3 py-2 text-xs text-slate-300">
         <span>Aggiungi testo anche sul fronte</span>
         <Switch data-testid={`${t}-front-txt-switch`} checked={!!item.frontTxt.on} onCheckedChange={(v) => set({ frontTxt: { ...item.frontTxt, on: v } })} />
       </label>
       {item.frontTxt.on && (
         <TextEditor t={`${t}-front-txt`} title="Testo fronte" accent="#2563EB" showPos
-          cfg={item.frontTxt} onChange={(patch) => set({ frontTxt: { ...item.frontTxt, ...patch } })} placeholder="Grazie!" />
+          cfg={item.frontTxt} onChange={(patch) => set({ frontTxt: { ...item.frontTxt, ...patch } })} placeholder="Grazie!" safeNote="Si adatta da solo allo spazio e resta sempre ad almeno 3 mm dalla linea di taglio. Puoi solo rimpicciolirlo." />
       )}
       {!p.duplex && <p className="mt-2 text-[10px] text-amber-400">Attiva Fronte / Retro per stampare il testo del retro.</p>}
-      <p className="mt-1.5 text-[10px] text-slate-500">La dimensione del testo si adatta automaticamente allo spazio.</p>
       <div className="mt-2 flex gap-2">
         <input data-testid={`${t}-template-name`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome modello (es. Matrimonio rose)"
           className="min-w-0 flex-1 rounded-md border border-slate-700 bg-[#0B0F17] px-2 py-2 text-xs text-slate-100 outline-none focus:border-[#FFD100]" />

@@ -63,24 +63,36 @@ export function drawFit(ctx, img, x, y, w, h, fit) {
 
 const fontCss = (c, size) => `${c.italic ? "italic " : ""}${c.bold ? "bold " : ""}${size}px ${c.font}`;
 
-// Auto-fits multi-line text inside the zone with the chosen style and alignment.
-export function drawText(ctx, c, x, y, w, h) {
+// Auto-fits multi-line text inside the zone using real glyph bounds; `safe` = minimum gap (px) from the zone edges.
+export function drawText(ctx, c, x, y, w, h, safe) {
   if (!c?.text?.trim()) return;
   const lines = c.text.split("\n");
-  const pad = Math.min(w, h) * 0.1;
+  const pad = safe ?? Math.min(w, h) * 0.1;
   const aw = w - 2 * pad, ah = h - 2 * pad;
-  let size = ah / (lines.length * 1.15);
-  ctx.font = fontCss(c, size);
-  const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width));
-  if (maxW > aw) size *= aw / maxW;
-  ctx.font = fontCss(c, size);
+  if (aw <= 0 || ah <= 0) return;
+  const measure = (s) => {
+    ctx.font = fontCss(c, s);
+    const m = lines.map((l) => ctx.measureText(l || " "));
+    const asc = Math.max(...m.map((x) => x.actualBoundingBoxAscent || s * 0.8));
+    const desc = Math.max(...m.map((x) => x.actualBoundingBoxDescent || s * 0.2));
+    const wid = Math.max(...m.map((x) => (x.actualBoundingBoxLeft || 0) + (x.actualBoundingBoxRight || x.width)));
+    return { m, asc, desc, wid, hgt: s * 1.15 * (lines.length - 1) + asc + desc };
+  };
+  const s0 = 100;
+  const r = measure(s0);
+  const size = s0 * Math.min(aw / r.wid, ah / r.hgt) * Math.min(1, Math.max(0.2, (c.scale ?? 100) / 100));
+  const { m, asc, hgt } = measure(size);
   ctx.fillStyle = c.color;
   ctx.textAlign = c.align;
-  ctx.textBaseline = "middle";
-  const tx = c.align === "left" ? x + pad : c.align === "right" ? x + w - pad : x + w / 2;
-  const lh = size * 1.15;
-  const top = y + h / 2 - (lh * (lines.length - 1)) / 2;
-  lines.forEach((l, i) => ctx.fillText(l, tx, top + i * lh));
+  ctx.textBaseline = "alphabetic";
+  const ax = c.align === "left" ? x + pad : c.align === "right" ? x + w - pad : x + w / 2;
+  const base = y + h / 2 - hgt / 2 + asc;
+  lines.forEach((l, i) => {
+    const L = m[i].actualBoundingBoxLeft || 0, R = m[i].actualBoundingBoxRight || m[i].width;
+    // keep the glyph box inside [x+pad, x+w-pad] even for script overhangs
+    const tx = Math.min(Math.max(ax, x + pad + L), x + w - pad - R);
+    ctx.fillText(l, tx, base + i * size * 1.15);
+  });
 }
 
 export const loadFont = (c) => (c?.text?.trim() ? document.fonts.load(fontCss(c, 40), c.text) : null);
@@ -96,15 +108,16 @@ export async function composeTag(item, side, wcm, hcm, dpi, bg) {
   ctx.fillStyle = bg || "#fff";
   ctx.fillRect(0, 0, W, H);
   const zx = Math.round(W / 2), zw = W - zx;
+  const safe = 0.3 * k;
   if (side === "front") {
     if (item.front) drawFit(ctx, item.front, zx, 0, zw, H, item.fit);
     if (!item.frontTxt?.on) return cv;
     await loadFont(item.frontTxt);
-    if (item.frontTxt.pos === "left") drawText(ctx, item.frontTxt, 0, 0, zx, H);
-    else drawText(ctx, item.frontTxt, zx, 0, zw, H);
+    if (item.frontTxt.pos === "left") drawText(ctx, item.frontTxt, 0, 0, zx, H, safe);
+    else drawText(ctx, item.frontTxt, zx, 0, zw, H, safe);
   } else {
     await loadFont(item.backTxt);
-    drawText(ctx, item.backTxt, zx, 0, zw, H);
+    drawText(ctx, item.backTxt, zx, 0, zw, H, safe);
   }
   return cv;
 }

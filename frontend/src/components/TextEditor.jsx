@@ -7,7 +7,7 @@ import { Segmented } from "./Field";
 const ALIGNS = [["left", AlignLeft], ["center", AlignCenter], ["right", AlignRight]];
 const tog = (on) => `rounded-md border p-2 transition-colors ${on ? "border-[#E6007E] bg-[#E6007E]/20 text-white" : "border-slate-700 text-slate-400 hover:border-slate-400 hover:text-white"}`;
 
-export const TextEditor = ({ cfg, onChange, t, title, accent, showPos, placeholder }) => {
+export const TextEditor = ({ cfg, onChange, t, title, accent, showPos, placeholder, safeNote }) => {
   const custom = useFonts();
   const ref = useRef(null);
   const fonts = [...TAG_FONTS, ...custom];
@@ -57,6 +57,19 @@ export const TextEditor = ({ cfg, onChange, t, title, accent, showPos, placehold
           <button key={v} data-testid={`${t}-align-${v}`} onClick={() => onChange({ align: v })} title={`Allinea ${v}`} className={tog(cfg.align === v)}><Icon size={13} /></button>
         ))}
       </div>
+      {safeNote && (
+        <div className="mt-2.5">
+          <div className="flex items-center gap-2 text-[10px] text-slate-400">
+            <span className="w-24 shrink-0">Dimensione testo</span>
+            <input data-testid={`${t}-scale`} type="range" min={20} max={100} value={cfg.scale ?? 100} onChange={(e) => onChange({ scale: +e.target.value })}
+              className="edit-slider min-w-0 flex-1" style={{ accentColor: accent }} />
+            <button data-testid={`${t}-scale-auto`} onClick={() => onChange({ scale: 100 })} className="w-14 text-right font-mono text-slate-300 hover:text-white">
+              {(cfg.scale ?? 100) === 100 ? "Auto" : `${cfg.scale}%`}
+            </button>
+          </div>
+          <p data-testid={`${t}-safe-note`} className="mt-1 text-[10px] text-slate-500">{safeNote}</p>
+        </div>
+      )}
     </div>
   );
 };
