@@ -5,8 +5,9 @@ import { Section } from "./Field";
 import { ItemCard } from "./ItemCard";
 import { Templates } from "./Templates";
 import { Works } from "./Works";
+import { SheetFormat } from "./SheetFormat";
 
-export const Controls = ({ p, set, items, update, remove, addFiles, fillFiles, sizeAll, linkAll, setLinkAll, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }) => {
+export const Controls = ({ p, set, items, update, remove, addFiles, fillFiles, linkAll, setLinkAll, selId, setSelId, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }) => {
   const ref = useRef(null);
   return (
     <>
@@ -22,9 +23,10 @@ export const Controls = ({ p, set, items, update, remove, addFiles, fillFiles, s
             <Switch data-testid="link-all-switch" checked={linkAll} onCheckedChange={setLinkAll} />
           </label>
         )}
-        <div className={`grid items-start gap-3 `}>
+        <div className="grid items-start gap-2">
           {items.map((it, i) => (
-            <ItemCard key={it.id} item={it} i={i} p={p} setP={set} onSave={onSaveTemplate} update={update} remove={remove} canRemove={items.length > 1} onMany={fillFiles} sizeAll={items.length > 1 && !linkAll ? sizeAll : null} />
+            <ItemCard key={it.id} item={it} i={i} p={p} onSave={onSaveTemplate} update={update} remove={remove} canRemove={items.length > 1} onMany={fillFiles}
+              selected={it.id === selId} onSelect={() => setSelId(it.id)} />
           ))}
         </div>
         <input ref={ref} type="file" accept="image/*" multiple hidden data-testid="add-images-input"
@@ -33,6 +35,7 @@ export const Controls = ({ p, set, items, update, remove, addFiles, fillFiles, s
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-slate-700 py-2.5 text-xs text-slate-300 transition-colors hover:border-[#00A8E8] hover:text-white">
           <Plus size={14} /> Aggiungi immagini
         </button>
+        <SheetFormat p={p} set={set} />
         <p data-testid="layout-info" className="mt-3 font-mono text-[11px] text-slate-400">
           Totale copie <span className="text-slate-100">{info.total}</span> · fogli <span className="text-slate-100">{info.pages.length}</span>
           {info.unfit > 0 && <span className="text-amber-400"> · {info.unfit} non entrano</span>}

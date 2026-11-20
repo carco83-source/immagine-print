@@ -1,8 +1,16 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { ImagePlus, X, Pencil, RefreshCw, Type } from "lucide-react";
+import { ImagePlus, X, Pencil, RefreshCw, Type, Crop, Square, Circle } from "lucide-react";
 import { loadForPrint } from "../lib/image";
 import { UnifiedEditor } from "./UnifiedEditor";
+
+const ACTIONS = [
+  ["edit", "Modifica", Pencil, "image", null, "#E6007E"],
+  ["crop", "Ritaglia", Crop, "image", "crop", "#E6007E"],
+  ["text-btn", "Testo", Type, "text", "none", "#00A8E8"],
+  ["rect", "Riquadro", Square, "text", "rect", "#00A8E8"],
+  ["ellipse", "Cerchio", Circle, "text", "ellipse", "#00A8E8"],
+];
 
 export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspect, decoPanel }) => {
   const ref = useRef(null);
@@ -18,9 +26,8 @@ export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspe
     if (img.op === "bg") toast.success("Sfondo a quadretti/trasparente sostituito con bianco");
     onChange(img);
   };
-  const btn = "rounded-md bg-black/70 p-2 text-slate-200 transition-colors hover:bg-[#E6007E] hover:text-white";
   const badge = (
-    <span className="absolute left-1.5 top-1.5 z-10 rounded-sm px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-white" style={{ background: accent }}>
+    <span className="absolute left-1 top-1 z-10 rounded-sm px-1 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-widest text-white" style={{ background: accent }}>
       {label}
     </span>
   );
@@ -29,56 +36,55 @@ export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspe
       onChange={(e) => { handleAll(e.target.files); e.target.value = ""; }} />
   );
 
-  if (editing && (image || editing === "text"))
+  if (editing && (image || editing.tab === "text"))
     return (
       <div className="relative col-span-full">
         {input}
-        <UnifiedEditor image={image} aspect={aspect} testid={testid} mode={editing} setMode={setEditing}
-          onChange={onChange} onClose={() => setEditing(null)} decoPanel={decoPanel} />
+        <UnifiedEditor image={image} aspect={aspect} testid={testid} mode={editing.tab} act={editing.act}
+          setMode={(tab) => setEditing({ tab, act: null })} onChange={onChange} onClose={() => setEditing(null)} decoPanel={decoPanel} />
       </div>
     );
-  const textBtn = decoPanel && (
-    <button data-testid={`${testid}-text-btn`} onClick={(e) => { e.stopPropagation(); setEditing("text"); }} title="Testo, forme e sfondo"
-      className="flex items-center gap-1 rounded-md bg-[#00A8E8]/90 px-2 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#00A8E8]"><Type size={12} /> Testo</button>
-  );
+
+  const actions = ACTIONS.filter(([, , , tab]) => (tab === "image" ? image : decoPanel)).map(([id, text, Icon, tab, act, color]) => (
+    <button key={id} data-testid={`${testid}-${id}`} onClick={() => setEditing({ tab, act })} title={text}
+      className="flex items-center gap-1 rounded-md border border-slate-700 px-1.5 py-1 text-[10px] text-slate-200 transition-colors hover:text-white"
+      onMouseEnter={(e) => (e.currentTarget.style.borderColor = color)} onMouseLeave={(e) => (e.currentTarget.style.borderColor = "")}>
+      <Icon size={11} style={{ color }} /> {text}
+    </button>
+  ));
 
   return (
     <div
       data-testid={`${testid}-dropzone`}
-      onClick={() => !image && ref.current?.click()}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => { e.preventDefault(); handleAll(e.dataTransfer.files); }}
-      className={`group relative flex ${image ? "h-60 cursor-default" : "h-28 cursor-pointer"} flex-col items-center justify-center overflow-hidden rounded-md border border-dashed border-slate-700 bg-[#0B0F17] transition-colors duration-200 hover:border-slate-400`}
+      className="group relative flex gap-2 rounded-md border border-dashed border-slate-700 bg-[#0B0F17] p-1.5 transition-colors duration-200 hover:border-slate-400"
     >
       {input}
-      {badge}
-      {image ? (
-        <>
-          <div data-testid={`${testid}-mini-preview`} className="flex h-full w-full items-center justify-center p-2 pb-11 pt-7">
-            <img src={image.url} alt="" className="max-h-full max-w-full rounded-sm object-contain" />
+      <div onClick={() => !image && ref.current?.click()}
+        className={`relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-slate-900 ${image ? "" : "cursor-pointer"}`}>
+        {badge}
+        {image ? (
+          <img data-testid={`${testid}-mini-preview`} src={image.url} alt="" className="max-h-full max-w-full object-contain" />
+        ) : (
+          <div className="flex flex-col items-center gap-0.5 text-slate-500 group-hover:text-slate-300">
+            <ImagePlus size={18} strokeWidth={1.5} />
+            <span className="text-center text-[9px] leading-tight">Trascina o clicca</span>
           </div>
-          <span data-testid={`${testid}-info`} className="absolute right-2 top-2 font-mono text-[9px] text-slate-500">{image.w}×{image.h}px</span>
-          <div className="absolute bottom-1.5 left-1.5 right-1.5 z-10 flex items-center justify-between gap-1">
+        )}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
+        <div className="flex flex-wrap gap-1">{actions}</div>
+        <div className="flex items-center justify-between gap-1">
+          {image ? <span data-testid={`${testid}-info`} className="truncate font-mono text-[9px] text-slate-500">{image.w}×{image.h}px</span> : <span />}
+          {image && (
             <div className="flex gap-1">
-            <button data-testid={`${testid}-edit`} onClick={() => setEditing("image")} title="Modifica (ritaglia, colori, contrasto)"
-              className="flex items-center gap-1 rounded-md bg-[#E6007E]/90 px-2 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#E6007E]"><Pencil size={12} /> Modifica</button>
-            {textBtn}
+              <button data-testid={`${testid}-replace`} onClick={() => ref.current?.click()} title="Sostituisci immagine" className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"><RefreshCw size={12} /></button>
+              <button data-testid={`${testid}-remove`} onClick={() => onChange(null)} title="Rimuovi" className="rounded-md p-1.5 text-slate-400 hover:bg-red-500/20 hover:text-red-400"><X size={12} /></button>
             </div>
-            <div className="flex gap-1">
-            <button data-testid={`${testid}-replace`} onClick={() => ref.current?.click()} title="Sostituisci immagine" className={btn}><RefreshCw size={13} /></button>
-            <button data-testid={`${testid}-remove`} onClick={() => onChange(null)} title="Rimuovi" className="rounded-md bg-black/70 p-2 text-slate-200 transition-colors hover:bg-red-500 hover:text-white">
-              <X size={13} />
-            </button>
-            </div>
-          </div>
-        </>
-      ) : (
-        <div className="flex flex-col items-center gap-1 text-slate-500 transition-colors group-hover:text-slate-300">
-          <ImagePlus size={20} strokeWidth={1.5} />
-          <span className="text-[11px]">Trascina o clicca</span>
-          {textBtn && <div className="mt-1">{textBtn}</div>}
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };

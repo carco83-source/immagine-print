@@ -1,0 +1,45 @@
+{
+  "summary": "Frontend-only Playwright test of the unified image and text editor (UnifiedEditor). Tested at 1920x1080 and 390x844, using PIL test images. All 10 requested features pass, with no page errors. Bugs found: none. Only minor UX and design remarks.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "UnifiedEditor (all sizes)", "issues": [
+        "The image tab nests ImageEditor, which keeps its own pink border and p-2.5 inside the unified wrapper's pink border and p-2.5. The result is a double border and double padding, which squeezes the editor on mobile. Pass a flag to drop the inner border and padding when embedded.",
+        "When the back side's text tab is being edited, the sheet preview on the right stays on 'Fronte'. Edits are only visible after the user switches the preview to Retro by hand. Consider switching the preview to the side being edited."
+      ]},
+      {"screen": "Mobile 390x844, text tab", "issues": ["The '+ Riquadro' add button wraps onto 2 lines, so the four add buttons have uneven heights."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "LOW: remove the double border and padding of ImageEditor when it is embedded in UnifiedEditor",
+    "LOW (UX): when the back side's unified editor opens, switch the sheet preview to Retro",
+    "LOW: stop the '+ Riquadro' button wrapping at 390px (shorter label or whitespace-nowrap / smaller gap)"
+  ],
+  "critical_code_review_comments": [
+    "TagToggle (TagPanel.jsx) is exported but never used. The bomboniera tag can only be enabled from formats-menu > format-tag. This is dead code: remove it or confirm it is intended.",
+    "ImageEditor assigns commitRef.current during render. This works, but it runs on every render. useImperativeHandle or an effect would be cleaner.",
+    "Export and save are disabled when there is no front image and the front has no deco, even if the back has deco (App.js disabled check). This is pre-existing behaviour and probably fine."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% (10/10 requested features)"},
+  "verified_passing": [
+    "After upload, the dropzone shows item-0-front-edit ('Modifica') and item-0-front-text-btn ('Testo').",
+    "Modifica opens item-0-front-unified with tab-image active and the editor visible. The stage is not rendered in image mode.",
+    "Brightness set to -50 with the slider keyboard, then tab-text clicked. Stage image luminance went from 185 to 93, the dropzone mini preview was also darker (83), and the brightness slider reset to 0 when going back to the image tab, so the edit was committed and not applied twice.",
+    "Text tab: add-text, rect, ellipse and heart all create layers (4 chips). layer-0-txt-textarea editing updates the chip label. Dragging moved the box by +40/+20 px. The se-handle resize changed the width from 180 to 218. bg-switch shows bg-color. text-done closes the editor and the sheet preview shows the text.",
+    "Testo pressed directly on the dropzone opens the unified editor in the text tab, with the image tab enabled when there is an image.",
+    "Empty dropzone: item-0-front-text-btn is present. The image tab is disabled and the stage is shown.",
+    "Duplex on: item-0-back-dropzone has a text-btn. With no image there is no edit button. item-0-deco-back-* testids work (add-text, bg-switch, textarea). The back stage renders the yellow bg and the text.",
+    "item-0-deco is absent in normal cards (with and without duplex). With format-tag (bomboniera) it is present, together with item-0-back-text-slot.",
+    "Export PDF: stampa_A4_vert.pdf with 2 pages. The front tile shows 'Fronte TEST' over the image. The back tile is yellow with 'Retro TEST'. Checked by extracting the images with pypdf.",
+    "save-work-btn (accepting the prompt), then deleting the text layer, then opening the work restores the layer '1. Testo · Salvato TEST'. The TEST work was deleted afterwards.",
+    "Mobile 390: the unified editor is 315px wide with no horizontal overflow (scrollWidth 390). Tabs, image tools, text tab and stage (225px wide) all work. With link-all ON, a heart added on item-0 also appears on item-1."
+  ],
+  "seed_data_creation": "None. /tmp/u1.png and /tmp/u2.png were made with PIL. One TEST_unified_work saved work was created and then deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Save work uses window.prompt, so add a dialog handler. Radix sliders: focus [data-testid=X] [role=slider] and press PageDown (-10 each). Stage image luminance check: draw the stage <img> onto a canvas. The bomboniera tag is enabled through formats-menu-btn > format-tag."
+}

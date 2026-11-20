@@ -16,9 +16,9 @@ const centered = (aspect, imgAspect) => {
   return { unit: "%", x: (100 - w) / 2, y: (100 - h) / 2, width: w, height: h };
 };
 
-export const ImageEditor = ({ image, aspect, testid, onDone, commitRef }) => {
+export const ImageEditor = ({ image, aspect, testid, onDone, commitRef, initialCrop }) => {
   const [work, setWork] = useState(image);
-  const [crop, setCrop] = useState(null);
+  const [crop, setCrop] = useState(() => (initialCrop ? centered(null, image.w / image.h) : null));
   const [lock, setLock] = useState(false);
   const [adj, setAdj] = useState(ADJ0);
   const [busy, setBusy] = useState(false);
@@ -68,7 +68,7 @@ export const ImageEditor = ({ image, aspect, testid, onDone, commitRef }) => {
   const tool = (on) => `flex items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] transition-colors disabled:opacity-40 ${on ? "border-[#E6007E] bg-[#E6007E]/20 text-white" : "border-slate-700 text-slate-300 hover:border-slate-400"}`;
 
   return (
-    <div data-testid={`${testid}-editor`} className="rounded-md border border-[#E6007E]/40 bg-[#0B0F17] p-2.5" onClick={(e) => e.stopPropagation()}>
+    <div data-testid={`${testid}-editor`} onClick={(e) => e.stopPropagation()}>
       <div className="flex max-h-72 items-center justify-center overflow-hidden rounded-sm bg-[repeating-conic-gradient(#1f2937_0_25%,#111827_0_50%)] bg-[length:16px_16px]">
         {crop ? (
           <ReactCrop className="max-h-72" crop={crop} onChange={(_, pc) => setCrop(pc)} aspect={lock ? aspect : undefined} keepSelection ruleOfThirds>

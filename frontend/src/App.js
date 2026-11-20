@@ -75,6 +75,7 @@ export default function App() {
   }), [items, p.duplex]);
   const set = (patch) => setP((s) => ({ ...s, ...patch }));
   const [linkAll, setLinkAll] = useState(true);
+  const [selId, setSelId] = useState(null);
   const shared = (patch) => Object.fromEntries(Object.entries(patch).filter(([k]) => !["id", "front", "back"].includes(k)));
   const update = (id, patch) => setItems((s) => {
     const common = linkAll ? shared(patch) : {};
@@ -213,6 +214,9 @@ export default function App() {
     }
   };
 
+  const selIdx = Math.max(0, items.findIndex((it) => it.id === selId));
+  const sel = items[selIdx];
+  const marginsBar = <MarginsBar p={p} set={set} info={info} sel={sel} idx={selIdx} update={update} sizeAll={items.length > 1 && !linkAll ? sizeAll : null} />;
   const exportBar = <ExportBar p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={!items.some((it) => it.front || hasDeco(it, "front"))} />;
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#0B0F17] text-slate-100">
@@ -232,8 +236,8 @@ export default function App() {
       <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         <aside data-testid="options-sidebar" className="order-2 flex w-full min-w-0 flex-col border-r border-slate-800 bg-[#111827] lg:order-1 lg:w-1/4 lg:min-w-[380px] lg:overflow-y-auto">
           <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onTool={setEraser} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
-          {!desktop && <MarginsBar p={p} set={set} info={info} />}
-          <Controls {...{ p, set, items, update, remove, addFiles, fillFiles, sizeAll, linkAll, setLinkAll, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
+          {!desktop && marginsBar}
+          <Controls {...{ p, set, items, update, remove, addFiles, fillFiles, linkAll, setLinkAll, selId: sel?.id, setSelId, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
           {!desktop && <div className="h-32" />}
         </aside>
 
@@ -281,7 +285,7 @@ export default function App() {
               </div>
             )}
           </div>
-          {desktop && <MarginsBar p={p} set={set} info={info} />}
+          {desktop && marginsBar}
           {desktop && exportBar}
         </main>
         {!desktop && <div className="fixed inset-x-0 bottom-0 z-30 shadow-[0_-8px_24px_rgba(0,0,0,0.5)]">{exportBar}</div>}

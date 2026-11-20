@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Type, Square, Circle, Trash2, Heart, X, Copy } from "lucide-react";
 import { Switch } from "./ui/switch";
 import { Segmented } from "./Field";
@@ -7,7 +7,7 @@ import { DecoStage, activateStage } from "./DecoStage";
 import { newDeco, newLayer } from "../lib/deco";
 
 const NAMES = { none: "Testo", rect: "Rettangolo", ellipse: "Cerchio / Ovale", heart: "Cuore" };
-const addBtn = "flex flex-1 items-center justify-center gap-1 rounded-md border border-slate-700 py-2 text-[11px] text-slate-200 transition-colors hover:border-[#00A8E8]";
+const addBtn = "flex flex-1 items-center whitespace-nowrap justify-center gap-1 rounded-md border border-slate-700 py-2 text-[11px] text-slate-200 transition-colors hover:border-[#00A8E8]";
 const colorCls = "h-7 w-9 cursor-pointer rounded border border-slate-700 bg-transparent p-0.5";
 
 const LayerEditor = ({ l, k, t, onChange, onDelete, onDup, ratio }) => (
@@ -55,7 +55,7 @@ const LayerEditor = ({ l, k, t, onChange, onDelete, onDup, ratio }) => (
   </div>
 );
 
-export const DecoPanel = ({ item, t, set, duplex, fixedSide, embedded }) => {
+export const DecoPanel = ({ item, t, set, duplex, fixedSide, embedded, initialAdd }) => {
   const [side, setSide] = useState("front");
   const [sel, setSel] = useState(null);
   const s = fixedSide || (duplex ? side : "front");
@@ -66,6 +66,10 @@ export const DecoPanel = ({ item, t, set, duplex, fixedSide, embedded }) => {
   const upd = (id, patch) => put({ layers: d.layers.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
   const add = (shape) => { const l = newLayer(shape); put({ layers: [...d.layers, l] }); setSel(l.id); activateStage(`${pt}-stage`); };
   const k = d.layers.findIndex((l) => l.id === sel);
+  const started = useRef(false);
+  useEffect(() => {
+    if (initialAdd && !started.current) { started.current = true; add(initialAdd); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const del = (id) => { put({ layers: d.layers.filter((x) => x.id !== id) }); if (id === sel) setSel(null); };
   const dup = (id) => {
     const src = d.layers.find((x) => x.id === id);

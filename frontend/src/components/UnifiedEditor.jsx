@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
+import { cloneElement, useRef, useState } from "react";
 import { Image as ImageIcon, Type, Check } from "lucide-react";
 import { ImageEditor } from "./ImageEditor";
 
 // One editor per side: same preview area, tabs switch between image edits and texts/shapes.
-export const UnifiedEditor = ({ image, aspect, testid, mode, setMode, onChange, onClose, decoPanel }) => {
+export const UnifiedEditor = ({ image, aspect, testid, mode, setMode, act, onChange, onClose, decoPanel }) => {
   const commitRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const toText = async () => {
@@ -23,12 +23,12 @@ export const UnifiedEditor = ({ image, aspect, testid, mode, setMode, onChange, 
       </div>
       {image && (
         <div className={mode === "image" ? "" : "hidden"}>
-          <ImageEditor image={image} aspect={aspect} testid={testid} commitRef={commitRef} onDone={(img) => { onChange(img); onClose(); }} />
+          <ImageEditor image={image} aspect={aspect} testid={testid} commitRef={commitRef} initialCrop={act === "crop"} onDone={(img) => { onChange(img); onClose(); }} />
         </div>
       )}
       {mode === "text" && (
         <>
-          {decoPanel}
+          {cloneElement(decoPanel, { initialAdd: ["none", "rect", "ellipse"].includes(act) ? act : null })}
           <button data-testid={`${testid}-text-done`} onClick={onClose}
             className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md bg-[#E6007E] py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90">
             <Check size={14} /> Fine
