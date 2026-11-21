@@ -60,6 +60,7 @@
 - Testo scritto direttamente nel riquadro sull'anteprima (secondo tocco = scrivi; nuovo testo già in scrittura); nel pannello restano solo le opzioni di stile
 - Riempi/Adatta/Deforma più visibili: avviso quando la foto ha quasi le proporzioni del riquadro, miniatura della scheda con forma e adattamento reali, zona vuota di "Adatta" in grigio chiaro nell'anteprima (non in stampa)
 - Smartphone dock: Misure + Margini in un solo pulsante "Misure"; nuovo pulsante "Modifica" che apre l'editor dell'immagine selezionata
+- Smartphone v2: barra in alto a icone quadrate (Formati, F/R, Taglio, Fronte/Retro, Annulla/Ripeti); anteprima ~80% schermo; dock in basso a icone (Immagini, Foglio, Misure, Modifica, Ritaglia, Testo, Riquadro, Cerchio, Cuore, Gomma, Salva, Genera); testi/forme modificati direttamente sopra la foto nel foglio (TileOverlay + DecoStage overlay), modifica/ritaglio immagine al posto dell'anteprima
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

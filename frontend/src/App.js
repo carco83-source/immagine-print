@@ -200,6 +200,7 @@ export default function App() {
     window.addEventListener("mobile-work", f);
     return () => window.removeEventListener("mobile-work", f);
   }, []);
+  useEffect(() => { setWork((w) => (w && p.duplex && w.side !== view ? null : w)); }, [view, p.duplex]);
   const tagUrls = useTagPreviews(cleanItems, clean);
   const zoomBy = (d) => setZoom((z) => Math.min(4, Math.max(0.5, +(z + d).toFixed(2))));
 
@@ -281,7 +282,7 @@ export default function App() {
           <Controls {...{ p, set, items, update, remove, move, addFiles, fillFiles, linkAll, setLinkAll, selId: sel?.id, setSelId, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
         </aside>
         {mobilePanel && (
-          <div data-testid={work ? "mobile-work-panel" : `dock-panel-${dock}`} className="order-3 max-h-[40vh] shrink-0 overflow-y-auto border-t border-slate-700 bg-[#111827] px-3 pb-3 pt-2">
+          <div data-testid={work ? "mobile-work-panel" : `dock-panel-${dock}`} className={`order-3 ${work ? "max-h-[28vh]" : "max-h-[40vh]"} shrink-0 overflow-y-auto border-t border-slate-700 bg-[#111827] px-3 pb-3 pt-2`}>
             <div className="mb-1.5 flex items-center justify-between">
               <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400">{work ? `Testo e forme · ${String.fromCharCode(65 + wIdx)} ${wSide === "back" ? "retro" : "fronte"}` : dock === "sheet" ? "Foglio" : "Misure e margini"}</span>
               <button data-testid={work ? "mobile-work-done" : "dock-close-btn"} onClick={() => { setWork(null); setDock(null); }}

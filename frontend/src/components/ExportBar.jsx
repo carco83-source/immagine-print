@@ -16,17 +16,17 @@ const FileOptions = ({ p, set }) => (
 
 // Save icon + "Genera" split button whose arrow opens file type / dpi options.
 export const ExportBar = ({ p, set, onExport, onSave, loading, disabled, bare }) => (
-  <div className={`flex items-stretch gap-1.5 ${bare ? "w-[150px] shrink-0" : "border-t border-slate-800 bg-[#111827] px-4 py-3"}`}>
+  <div className={`flex items-stretch gap-1.5 ${bare ? "w-[170px] shrink-0" : "border-t border-slate-800 bg-[#111827] px-4 py-3"}`}>
     <button data-testid="save-work-btn" onClick={onSave} disabled={disabled} title="Salva lavoro"
       className="flex shrink-0 items-center justify-center rounded-md border border-slate-700 px-3 text-slate-200 transition-colors hover:border-[#FFD100] hover:text-[#FFD100] disabled:cursor-not-allowed disabled:opacity-40">
       <Save size={17} />
     </button>
     <div className="flex min-w-0 flex-1 overflow-hidden rounded-md">
       <button data-testid="export-btn" onClick={onExport} disabled={disabled || loading}
-        className="flex min-w-0 flex-1 items-center justify-center gap-2 bg-[#2563EB] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400">
+        className="flex min-w-0 flex-1 items-center justify-center gap-1.5 bg-[#2563EB] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400">
         {loading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
         <span className="truncate">{loading ? "Generazione…" : "Genera"}</span>
-        <span data-testid="export-summary" className="font-mono text-[10px] font-normal opacity-75">{p.format.toUpperCase()}·{p.dpi}</span>
+        <span data-testid="export-summary" className={`font-mono text-[10px] font-normal opacity-75 ${bare ? "hidden" : ""}`}>{p.format.toUpperCase()}·{p.dpi}</span>
       </button>
       <Popover>
         <PopoverTrigger asChild>
