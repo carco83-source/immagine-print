@@ -42,7 +42,7 @@ function anchorRotated(patch, d, W, Hh) {
 }
 
 // Single-tile canvas where layers are moved and resized with mouse or finger.
-export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChange, onDelete, testid }) => {
+export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChange, onDelete, testid, overlay }) => {
   const ref = useRef(null);
   const st = useStage();
   const drag = useRef(null);
@@ -120,8 +120,8 @@ export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChang
   const w = Math.round(((st.big ? st.h : 320) * st.z * wcm) / hcm);
   const stage = (
     <div ref={ref} data-testid={testid} onPointerDown={() => onSelect(null)}
-      className="relative mx-auto my-3 shrink-0 touch-none select-none rounded-sm bg-white shadow-[0_0_0_1px_#334155]"
-      style={{ aspectRatio: `${wcm} / ${hcm}`, width: st.z > 1 ? `${w}px` : `min(100%, ${w}px)` }}>
+      className={overlay ? "absolute inset-0 touch-none select-none" : "relative mx-auto my-3 shrink-0 touch-none select-none rounded-sm bg-white shadow-[0_0_0_1px_#334155]"}
+      style={overlay ? undefined : { aspectRatio: `${wcm} / ${hcm}`, width: st.z > 1 ? `${w}px` : `min(100%, ${w}px)` }}>
       {url && <img src={url} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full" />}
       {layers.map((l, k) => {
         const on = sel === l.id;

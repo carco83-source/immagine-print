@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Wand2, Copy, FileText, Ruler, Pencil, X } from "lucide-react";
+import { Wand2, Copy, FileText, Ruler, Pencil, Images, Crop, Type, Square, Circle, Heart } from "lucide-react";
+import { Sq } from "./MobileWork";
 import { NumField } from "./Field";
 import { SheetFormat } from "./SheetFormat";
 
@@ -57,45 +57,33 @@ export const OptionsPanel = ({ p, set, info, sel, idx, update, sizeAll, exportBa
   </div>
 );
 
-const TABS = [["sheet", "Foglio", FileText], ["size", "Misure", Ruler]];
+const TABS = [["images", "Immagini", Images], ["sheet", "Foglio", FileText], ["size", "Misure", Ruler]];
+const WORK = [["edit", "Modifica", Pencil, "image", null, "#E6007E"], ["crop", "Ritaglia", Crop, "image", "crop", "#E6007E"],
+  ["text", "Testo", Type, "text", "none", "#00A8E8"], ["rect", "Riquadro", Square, "text", "rect", "#00A8E8"],
+  ["ellipse", "Cerchio", Circle, "text", "ellipse", "#00A8E8"], ["heart", "Cuore", Heart, "text", "heart", "#00A8E8"]];
 
-// Smartphone: icon dock at the bottom; each icon opens its options over the preview.
-export const MobileDock = ({ p, set, info, sel, idx, update, sizeAll, exportBar }) => {
-  const [open, setOpen] = useState(null);
-  const body = {
-    sheet: <SheetFormat p={p} set={set} info={info} />,
-    size: (
-      <div className="space-y-3">
-        {sel ? <SelSize sel={sel} idx={idx} update={update} sizeAll={sizeAll} /> : <p className="text-xs text-slate-500">Carica un'immagine.</p>}
-        <Margins p={p} set={set} />
-      </div>
-    ),
-  }[open];
-  return (
-    <div className="fixed inset-x-0 bottom-0 z-40">
-      {open && <div className="fixed inset-0" onClick={() => setOpen(null)} />}
-      {open && (
-        <div data-testid={`dock-panel-${open}`} className="relative max-h-[60vh] overflow-y-auto rounded-t-xl border-t border-slate-700 bg-[#111827] px-4 pb-4 pt-3 shadow-[0_-12px_32px_rgba(0,0,0,0.6)]">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-slate-400">{TABS.find((t) => t[0] === open)[1]}</span>
-            <button data-testid="dock-close-btn" onClick={() => setOpen(null)} className="rounded-md p-1.5 text-slate-400 hover:text-white"><X size={16} /></button>
-          </div>
-          {body}
-        </div>
-      )}
-      <div data-testid="mobile-dock" className="relative flex items-stretch gap-1 border-t border-slate-800 bg-[#111827] px-2 py-2">
-        {TABS.map(([k, l, Icon]) => (
-          <button key={k} data-testid={`dock-${k}-btn`} onClick={() => setOpen(open === k ? null : k)}
-            className={`flex w-12 flex-col items-center justify-center gap-0.5 rounded-md py-1 text-[10px] transition-colors ${open === k ? "bg-[#00A8E8]/15 text-[#00A8E8]" : "text-slate-400"}`}>
-            <Icon size={18} />{l}
-          </button>
-        ))}
-        <button data-testid="dock-edit-btn" onClick={() => { setOpen(null); sel && window.dispatchEvent(new CustomEvent("open-editor", { detail: `${sel.id}-front` })); }}
-          disabled={!sel} className="flex w-14 flex-col items-center justify-center gap-0.5 rounded-md bg-[#E6007E]/15 py-1 text-[10px] text-[#E6007E] disabled:opacity-40">
-          <Pencil size={18} />Modifica
-        </button>
-        {exportBar}
-      </div>
+// Mobile options panel content for the dock tabs (sheet / sizes + margins).
+export const DockBody = ({ tab, p, set, info, sel, idx, update, sizeAll }) =>
+  tab === "sheet" ? <SheetFormat p={p} set={set} info={info} /> : (
+    <div className="space-y-3">
+      {sel ? <SelSize sel={sel} idx={idx} update={update} sizeAll={sizeAll} /> : <p className="text-xs text-slate-500">Carica un'immagine.</p>}
+      <Margins p={p} set={set} />
     </div>
   );
-};
+
+// Smartphone: square icon dock at the bottom (options, editing tools, save/generate).
+export const MobileDock = ({ dock, setDock, work, onWork, hasImg, tools, exportBar }) => (
+  <div data-testid="mobile-dock" className="flex shrink-0 items-center gap-1.5 border-t border-slate-800 bg-[#111827] px-2 py-1.5">
+    <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
+      {TABS.map(([k, l, Icon]) => (
+        <Sq key={k} testid={`dock-${k}-btn`} icon={Icon} label={l} on={dock === k} onClick={() => setDock(dock === k ? null : k)} />
+      ))}
+      {WORK.map(([k, l, Icon, tab, act, c]) => (
+        <Sq key={k} testid={`dock-${k}-btn`} icon={Icon} label={l} color={c} on={work?.tab === tab && work?.act === act}
+          disabled={tab === "image" && !hasImg} onClick={() => onWork(tab, act)} />
+      ))}
+      {tools}
+    </div>
+    {exportBar}
+  </div>
+);

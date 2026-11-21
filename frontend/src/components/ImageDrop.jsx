@@ -59,7 +59,7 @@ export const ImageDrop = ({ label, image, onChange, onMany, testid, accent, aspe
     );
 
   const actions = ACTIONS.filter(([, , , tab]) => (tab === "image" ? image : decoPanel)).map(([id, text, Icon, tab, act, color]) => (
-    <button key={id} data-testid={`${testid}-${id}`} onClick={() => setEditing({ tab, act })} title={text}
+    <button key={id} data-testid={`${testid}-${id}`} onClick={() => (desktop ? setEditing({ tab, act }) : window.dispatchEvent(new CustomEvent("mobile-work", { detail: { key: editKey, tab, act } })))} title={text}
       className="flex items-center gap-1 rounded-md border border-slate-700 px-1.5 py-1 text-[10px] text-slate-200 transition-colors hover:text-white"
       onMouseEnter={(e) => (e.currentTarget.style.borderColor = color)} onMouseLeave={(e) => (e.currentTarget.style.borderColor = "")}>
       <Icon size={11} style={{ color }} /> {text}

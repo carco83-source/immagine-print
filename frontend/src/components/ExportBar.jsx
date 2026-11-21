@@ -16,7 +16,7 @@ const FileOptions = ({ p, set }) => (
 
 // Save icon + "Genera" split button whose arrow opens file type / dpi options.
 export const ExportBar = ({ p, set, onExport, onSave, loading, disabled, bare }) => (
-  <div className={`flex items-stretch gap-1.5 ${bare ? "flex-1" : "border-t border-slate-800 bg-[#111827] px-4 py-3"}`}>
+  <div className={`flex items-stretch gap-1.5 ${bare ? "w-[150px] shrink-0" : "border-t border-slate-800 bg-[#111827] px-4 py-3"}`}>
     <button data-testid="save-work-btn" onClick={onSave} disabled={disabled} title="Salva lavoro"
       className="flex shrink-0 items-center justify-center rounded-md border border-slate-700 px-3 text-slate-200 transition-colors hover:border-[#FFD100] hover:text-[#FFD100] disabled:cursor-not-allowed disabled:opacity-40">
       <Save size={17} />

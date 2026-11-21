@@ -1,4 +1,5 @@
 import { Info, LayoutTemplate, ChevronDown, Check } from "lucide-react";
+import { sq } from "./MobileWork";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { TAG_W, TAG_H } from "../lib/tag";
@@ -58,7 +59,7 @@ const Row = ({ f, onPick, active }) => (
 );
 
 // Global quick-size dropdown for the top toolbar; applies the chosen size to every image.
-export const FormatsMenu = ({ current, onPick }) => {
+export const FormatsMenu = ({ current, onPick, compact }) => {
   const sel = ALL.find((f) => f.id === current);
   const label = sel?.short || sel?.label;
   const head = "px-2 pb-1 pt-2 text-[10px] font-medium uppercase tracking-wider text-slate-500";
@@ -66,12 +67,18 @@ export const FormatsMenu = ({ current, onPick }) => {
     <div className="flex shrink-0 items-center gap-0.5">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
+          {compact ? (
+            <button data-testid="formats-menu-btn" className={`${sq} border-[#FFD100]/50`}>
+              <LayoutTemplate size={17} className="text-[#FFD100]" /><span className="max-w-[40px] truncate">{label || "Formati"}</span>
+            </button>
+          ) : (
           <button data-testid="formats-menu-btn"
             className="flex items-center gap-1.5 rounded-md border border-[#FFD100]/40 bg-[#FFD100]/5 px-2.5 py-1.5 text-[11px] text-slate-100 transition-colors hover:border-[#FFD100]">
             <LayoutTemplate size={13} className="text-[#FFD100]" />
             <span className="max-w-[130px] truncate">{label || "Formati rapidi"}</span>
             <ChevronDown size={12} className="text-slate-400" />
           </button>
+          )}
         </DropdownMenuTrigger>
         <DropdownMenuContent data-testid="formats-menu" align="start" className="w-80 border-slate-700 bg-[#111827] text-slate-200">
           <div className={head}>Speciali</div>
@@ -85,7 +92,7 @@ export const FormatsMenu = ({ current, onPick }) => {
           <p className="px-2 pb-1.5 pt-1 text-[10px] text-slate-500">Si applica a tutte le immagini e a quelle che aggiungerai.</p>
         </DropdownMenuContent>
       </DropdownMenu>
-      <RulesPopover testid="passport" />
+      {!compact && <RulesPopover testid="passport" />}
     </div>
   );
 };

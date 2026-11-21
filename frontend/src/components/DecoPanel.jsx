@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Type, Square, Circle, Trash2, Heart, X, Copy } from "lucide-react";
 import { Switch } from "./ui/switch";
 import { Segmented } from "./Field";
@@ -55,7 +56,7 @@ const LayerEditor = ({ l, k, t, onChange, onDelete, onDup, ratio }) => (
   </div>
 );
 
-export const DecoPanel = ({ item, t, set, duplex, fixedSide, embedded, initialAdd }) => {
+export const DecoPanel = ({ item, t, set, duplex, fixedSide, embedded, initialAdd, stagePortal }) => {
   const [side, setSide] = useState("front");
   const [sel, setSel] = useState(null);
   const s = fixedSide || (duplex ? side : "front");
@@ -100,8 +101,11 @@ export const DecoPanel = ({ item, t, set, duplex, fixedSide, embedded, initialAd
         <button data-testid={`${pt}-add-ellipse`} onClick={() => add("ellipse")} className={addBtn}><Circle size={12} /> + Cerchio</button>
         <button data-testid={`${pt}-add-heart`} onClick={() => add("heart")} className={addBtn}><Heart size={12} /> + Cuore</button>
       </div>
-      <DecoStage testid={`${pt}-stage`} item={item} side={s} wcm={item.width} hcm={item.height} layers={d.layers} sel={sel} onSelect={setSel} onChange={upd} onDelete={del} />
-      {d.layers.length > 0 && (
+      {stagePortal === undefined ? (
+        <DecoStage testid={`${pt}-stage`} item={item} side={s} wcm={item.width} hcm={item.height} layers={d.layers} sel={sel} onSelect={setSel} onChange={upd} onDelete={del} />
+      ) : stagePortal && createPortal(
+        <DecoStage overlay testid={`${pt}-stage`} item={item} side={s} wcm={item.width} hcm={item.height} layers={d.layers} sel={sel} onSelect={setSel} onChange={upd} onDelete={del} />, stagePortal)}
+      {d.layers.length > 0 && stagePortal === undefined && (
         <p className="mt-1.5 text-[10px] text-slate-500">Clicca un elemento per selezionarlo: trascinalo per spostarlo, pallini agli angoli = ingrandisci in proporzione, quadratini sui lati = deforma. Per cancellarlo usa la <span className="text-red-400">X rossa</span> o il tasto Canc.</p>
       )}
       {d.layers.length > 0 && (

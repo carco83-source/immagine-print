@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useHistory } from "./lib/useHistory";
-import { Toolbar } from "./components/Toolbar";
+import { Toolbar, CutBack, Tools } from "./components/Toolbar";
+import { MobileTopBar, TileOverlay } from "./components/MobileWork";
+import { ImageEditor } from "./components/ImageEditor";
+import { DecoPanel } from "./components/DecoPanel";
 import { EraserDialog } from "./components/EraserDialog";
 import { FormatsMenu } from "./components/PassportPresets";
-import { OptionsPanel, MobileDock } from "./components/MarginsBar";
+import { OptionsPanel, MobileDock, DockBody } from "./components/MarginsBar";
 import { useDesktop } from "./lib/useDesktop";
 import "@/App.css";
 import axios from "axios";
@@ -13,7 +16,7 @@ import { Toaster } from "./components/ui/sonner";
 import { Controls } from "./components/Controls";
 import { ExportBar } from "./components/ExportBar";
 import { SheetPreview } from "./components/SheetPreview";
-import { computePages, SHEETS } from "./lib/layout";
+import { computePages, SHEETS, backTiles } from "./lib/layout";
 import { loadForPrint, loadImage } from "./lib/image";
 import { newTxt, customFontNames, restoreFonts } from "./lib/tag";
 import { canvasBlob } from "./lib/tag";
@@ -53,7 +56,10 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [eraser, setEraser] = useState(null);
   const [zoom, setZoom] = useState(1);
-  const [mini, setMini] = useState(false);
+  const [dock, setDock] = useState(null);
+  const [work, setWork] = useState(null);
+  const [host, setHost] = useState(null);
+  const [portal, setPortal] = useState(null);
   const pinch = useRef(null);
   const desktop = useDesktop();
   const snap = useMemo(() => ({ p, items }), [p, items]);
@@ -183,6 +189,17 @@ export default function App() {
   const info = useMemo(() => computePages(cleanItems, clean), [cleanItems, clean]);
   const page = Math.min(pageIdx, Math.max(0, info.pages.length - 1));
   const showBack = p.duplex && view === "back";
+  useEffect(() => {
+    const f = (e) => {
+      const [id, side] = e.detail.key.split("-");
+      setSelId(+id);
+      setView(side);
+      setDock(null);
+      setWork({ id: +id, side, tab: e.detail.tab, act: e.detail.act, n: Date.now() });
+    };
+    window.addEventListener("mobile-work", f);
+    return () => window.removeEventListener("mobile-work", f);
+  }, []);
   const tagUrls = useTagPreviews(cleanItems, clean);
   const zoomBy = (d) => setZoom((z) => Math.min(4, Math.max(0.5, +(z + d).toFixed(2))));
 
@@ -226,37 +243,58 @@ export default function App() {
   const sel = items[selIdx];
   const exportDisabled = !items.some((it) => it.front || hasDeco(it, "front"));
   const measures = { p, set, info, sel, idx: selIdx, update, sizeAll: items.length > 1 && !linkAll ? sizeAll : null };
+  const wItem = work && items.find((it) => it.id === work.id);
+  const wSide = work && (p.duplex ? work.side : "front");
+  const onWork = (tab, act) => {
+    if (!sel) return;
+    const side = showBack ? "back" : "front";
+    setDock(null);
+    setWork({ id: sel.id, side, tab, act, n: Date.now() });
+  };
+  const curTiles = showBack ? backTiles(info.pages[page] || [], info.W, info.H, clean) : info.pages[page] || [];
+  const wTile = wItem && work.tab === "text" ? curTiles.find((t) => items[t.idx]?.id === wItem.id) : null;
+  const svgId = `sheet-preview-${showBack ? "back" : "front"}`;
+  const wIdx = wItem ? items.indexOf(wItem) : 0;
+  const mobilePanel = !desktop && (work && wItem && work.tab === "text" ? (
+    <DecoPanel key={work.n} item={wItem} t={`item-${wIdx}`} set={(patch) => update(wItem.id, patch)} fixedSide={wSide} embedded initialAdd={work.act} stagePortal={portal} />
+  ) : dock === "sheet" || dock === "size" ? <DockBody tab={dock} {...measures} /> : null);
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#0B0F17] text-slate-100">
       <Toaster theme="dark" position="top-right" />
-      <header className="z-30 flex h-14 shrink-0 items-center justify-between border-b border-slate-800 bg-[#111827]/90 px-4 backdrop-blur-md lg:px-6">
+      <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-800 bg-[#111827]/90 px-2 backdrop-blur-md lg:px-6">
         <div className="flex shrink-0 items-center gap-3">
           <div className="flex gap-0.5">
             {["#00A8E8", "#E6007E", "#FFD100", "#F1F5F9"].map((c) => <span key={c} className="h-4 w-1.5" style={{ background: c }} />)}
           </div>
           <h1 className="hidden font-display text-lg font-bold tracking-tight sm:block">Impagina<span className="text-slate-500">Print</span></h1>
         </div>
-        <span data-testid="sheet-dims" className="shrink-0 font-mono text-[11px] text-slate-400">{p.sheet === "custom" ? "Su misura" : SHEETS[p.sheet].label} · {info.W} × {info.H} cm</span>
+        {!desktop && <MobileTopBar {...{ p, set, undo, redo, canUndo, canRedo, view, setView }}
+          formats={<FormatsMenu compact current={activeFmt?.id} onPick={pickFormat} />} cut={<CutBack compact p={p} set={set} />} />}
+        {desktop && <span data-testid="sheet-dims" className="shrink-0 font-mono text-[11px] text-slate-400">{p.sheet === "custom" ? "Su misura" : SHEETS[p.sheet].label} · {info.W} × {info.H} cm</span>}
       </header>
       <EraserDialog open={!!eraser} onOpenChange={(o) => !o && setEraser(null)} initialMode={eraser || "erase"} targets={eraserTargets}
         onApply={(t, img) => { update(t.id, { [t.side]: img }); toast.success("Modifica applicata"); }} />
 
-      <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-        <aside data-testid="options-sidebar" className="order-2 flex w-full min-w-0 flex-col border-r border-slate-800 bg-[#111827] lg:order-1 lg:w-1/4 lg:min-w-[380px] lg:overflow-y-auto">
-          <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onTool={setEraser} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+        <aside data-testid="options-sidebar" className={`order-3 w-full min-w-0 flex-col border-r border-slate-800 bg-[#111827] lg:order-1 lg:flex lg:w-1/4 lg:min-w-[380px] lg:overflow-y-auto ${!desktop && dock === "images" && !work ? "flex max-h-[48vh] overflow-y-auto border-t" : "hidden"}`}>
+          {desktop && <Toolbar {...{ p, set, undo, redo, canUndo, canRedo }} onTool={setEraser} formats={<FormatsMenu current={activeFmt?.id} onPick={pickFormat} />} />}
           <Controls {...{ p, set, items, update, remove, move, addFiles, fillFiles, linkAll, setLinkAll, selId: sel?.id, setSelId, info, onSaveTemplate, onUseTemplate, tplVersion, onOpenWork }} />
-          {!desktop && <div className="h-24" />}
         </aside>
+        {mobilePanel && (
+          <div data-testid={work ? "mobile-work-panel" : `dock-panel-${dock}`} className="order-3 max-h-[40vh] shrink-0 overflow-y-auto border-t border-slate-700 bg-[#111827] px-3 pb-3 pt-2">
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-slate-400">{work ? `Testo e forme · ${String.fromCharCode(65 + wIdx)} ${wSide === "back" ? "retro" : "fronte"}` : dock === "sheet" ? "Foglio" : "Misure e margini"}</span>
+              <button data-testid={work ? "mobile-work-done" : "dock-close-btn"} onClick={() => { setWork(null); setDock(null); }}
+                className="rounded-md bg-[#E6007E] px-3 py-1 text-[11px] font-medium text-white">{work ? "Fine" : "Chiudi"}</button>
+            </div>
+            {mobilePanel}
+          </div>
+        )}
 
-        <main className={`workbench sticky top-0 z-20 order-1 flex ${mini && !desktop ? "h-auto pb-3" : "h-[45vh]"} w-full shrink-0 flex-col overflow-hidden border-b border-slate-800 lg:static lg:order-2 lg:h-auto lg:min-w-0 lg:flex-1 lg:border-b-0`}>
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
+        <main className="workbench order-1 flex min-h-0 w-full flex-1 flex-col overflow-hidden lg:order-2 lg:h-auto lg:min-w-0 lg:flex-1">
+          <div className={`flex flex-wrap items-center justify-between gap-2 px-4 pt-3 ${work?.tab === "image" && !desktop ? "hidden" : ""}`}>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] uppercase tracking-widest text-slate-500">Anteprima</span>
-              {!desktop && (
-                <button data-testid="preview-toggle-btn" onClick={() => setMini(!mini)} className="rounded-md border border-slate-700 px-2 py-1 text-[11px] text-slate-300">
-                  {mini ? "Mostra" : "Riduci"}
-                </button>
-              )}
+              <span className="hidden font-mono text-[11px] uppercase tracking-widest text-slate-500 lg:inline">Anteprima</span>
               {info.pages.length > 1 && (
                 <div className="flex items-center gap-1 rounded-md border border-slate-800 bg-[#111827] p-1">
                   <button data-testid="page-prev-btn" disabled={page === 0} onClick={() => setPageIdx(page - 1)} className="p-1 text-slate-400 hover:text-white disabled:opacity-30"><ChevronLeft size={14} /></button>
@@ -270,7 +308,7 @@ export default function App() {
               <button data-testid="zoom-reset-btn" onClick={() => setZoom(1)} title="Adatta" className="w-12 font-mono text-[11px] text-slate-300 hover:text-white">{Math.round(zoom * 100)}%</button>
               <button data-testid="zoom-in-btn" onClick={() => zoomBy(0.25)} disabled={zoom >= 4} className="p-1 text-slate-400 hover:text-white disabled:opacity-30"><ZoomIn size={14} /></button>
             </div>
-            {p.duplex && (
+            {p.duplex && desktop && (
               <div className="flex rounded-md border border-slate-800 bg-[#111827] p-1">
                 {[["front", "Fronte", "#2563EB"], ["back", "Retro", "#9333EA"]].map(([v, l, c]) => (
                   <button key={v} data-testid={`view-${v}-btn`} onClick={() => setView(v)}
@@ -280,16 +318,23 @@ export default function App() {
               </div>
             )}
           </div>
-          <div data-testid="preview-scroll" className={`relative min-h-0 flex-1 overflow-auto p-3 ${mini && !desktop ? "hidden" : ""}`}
+          {!desktop && work?.tab === "image" && wItem?.[wSide] && (
+            <div data-testid="mobile-image-work" className="min-h-0 flex-1 overflow-y-auto p-3">
+              <ImageEditor key={work.n} image={wItem[wSide]} aspect={wItem.width / wItem.height} testid={`item-${wIdx}-${wSide}`} initialCrop={work.act === "crop"}
+                onDone={(img) => { update(wItem.id, { [wSide]: img }); setWork(null); }} />
+            </div>
+          )}
+          <div data-testid="preview-scroll" className={`relative min-h-0 flex-1 overflow-auto p-3 ${!desktop && work?.tab === "image" ? "hidden" : ""}`}
             style={{ touchAction: "pan-x pan-y" }}
             onTouchStart={(e) => { if (e.touches.length === 2) pinch.current = { d: dist(e.touches), z: zoom }; }}
             onTouchMove={(e) => { if (e.touches.length === 2 && pinch.current) setZoom(Math.min(4, Math.max(0.5, +(pinch.current.z * dist(e.touches) / pinch.current.d).toFixed(2)))); }}
             onTouchEnd={(e) => { if (e.touches.length < 2) pinch.current = null; }}
             onWheel={(e) => { if (e.ctrlKey) { e.preventDefault(); zoomBy(e.deltaY < 0 ? 0.25 : -0.25); } }}>
-            <div key={`${p.sheet}${p.orientation}${showBack}${page}`} className="sheet-enter mx-auto flex items-center justify-center"
+            <div ref={setHost} key={`${p.sheet}${p.orientation}${showBack}${page}`} className="sheet-enter relative mx-auto flex items-center justify-center"
               style={{ height: `${zoom * 100}%`, width: zoom > 1 ? `${zoom * 100}%` : "100%" }}>
               <SheetPreview info={info} page={info.pages[page] || []} p={clean} items={items} side={showBack ? "back" : "front"} tagUrls={tagUrls}
                 selIdx={items.length > 1 ? selIdx : -1} onPick={(idx) => items[idx] && setSelId(items[idx].id)} />
+              {!desktop && wTile && <TileOverlay host={host} svgId={svgId} tile={wTile} W={info.W} H={info.H}><div ref={setPortal} className="absolute inset-0" /></TileOverlay>}
             </div>
             {info.unfit > 0 && (
               <div data-testid="no-fit-warning" className="sticky bottom-2 left-1/2 mx-auto w-fit rounded-md border border-amber-500/40 bg-[#111827]/90 px-4 py-2 text-xs text-amber-300">
@@ -299,8 +344,9 @@ export default function App() {
           </div>
         </main>
         {desktop && <OptionsPanel {...measures} exportBar={<ExportBar p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={exportDisabled} />} />}
-        {!desktop && <MobileDock {...measures}
-          exportBar={<ExportBar bare p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={exportDisabled} />} />}
+        {!desktop && <div className="order-4"><MobileDock dock={work ? null : dock} setDock={(d) => { setWork(null); setDock(d); }} work={work} onWork={onWork} hasImg={!!sel?.[showBack ? "back" : "front"]}
+          tools={<Tools compact onTool={setEraser} />}
+          exportBar={<ExportBar bare p={p} set={set} onExport={onExport} onSave={onSaveWork} loading={loading} disabled={exportDisabled} />} /></div>}
       </div>
     </div>
   );

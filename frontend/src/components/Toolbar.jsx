@@ -3,16 +3,21 @@ import { Switch } from "./ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
 import { Segmented } from "./Field";
+import { sq } from "./MobileWork";
 
 const btn = "flex shrink-0 items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-200 transition-colors hover:border-[#00A8E8] disabled:opacity-30 disabled:hover:border-slate-700";
 const panel = "w-72 border-slate-700 bg-[#111827] p-4 text-slate-200";
 
-const Menu = ({ testid, icon: Icon, label, color, children }) => (
+const Menu = ({ testid, icon: Icon, label, short, color, children, compact }) => (
   <Popover>
     <PopoverTrigger asChild>
-      <button data-testid={testid} className={btn}>
-        <Icon size={13} style={{ color }} /> {label} <ChevronDown size={12} className="text-slate-400" />
-      </button>
+      {compact ? (
+        <button data-testid={testid} className={sq}><Icon size={17} style={{ color }} />{short}</button>
+      ) : (
+        <button data-testid={testid} className={btn}>
+          <Icon size={13} style={{ color }} /> {label} <ChevronDown size={12} className="text-slate-400" />
+        </button>
+      )}
     </PopoverTrigger>
     <PopoverContent data-testid={`${testid}-panel`} align="start" collisionPadding={8} className={panel}>{children}</PopoverContent>
   </Popover>
@@ -26,8 +31,8 @@ export const TOOLS = [
   ["restore", "Ripristina", Brush],
 ];
 
-const CutBack = ({ p, set }) => (
-  <Menu testid="cut-menu-btn" icon={Scissors} label="Taglio e retro" color="#FFD100">
+export const CutBack = ({ p, set, compact }) => (
+  <Menu testid="cut-menu-btn" icon={Scissors} label="Taglio e retro" short="Taglio" color="#FFD100" compact={compact}>
     <label className="flex items-center justify-between text-xs text-slate-300">
       Fronte/Retro
       <Switch data-testid="duplex-switch" checked={p.duplex} onCheckedChange={(v) => set({ duplex: v })} />
@@ -55,12 +60,16 @@ const CutBack = ({ p, set }) => (
   </Menu>
 );
 
-const Tools = ({ onTool }) => (
+export const Tools = ({ onTool, compact }) => (
   <DropdownMenu>
     <DropdownMenuTrigger asChild>
-      <button data-testid="tools-menu-btn" className="flex shrink-0 items-center gap-1 rounded-md bg-[#E6007E] px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#c4006b]">
-        <Wrench size={13} /> Strumenti <ChevronDown size={12} />
-      </button>
+      {compact ? (
+        <button data-testid="tools-menu-btn" className={sq}><Wrench size={17} className="text-[#E6007E]" />Gomma</button>
+      ) : (
+        <button data-testid="tools-menu-btn" className="flex shrink-0 items-center gap-1 rounded-md bg-[#E6007E] px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#c4006b]">
+          <Wrench size={13} /> Strumenti <ChevronDown size={12} />
+        </button>
+      )}
     </DropdownMenuTrigger>
     <DropdownMenuContent data-testid="tools-menu" align="start" className="w-52 border-slate-700 bg-[#111827] text-slate-200">
       {TOOLS.map(([k, l, Icon]) => (
