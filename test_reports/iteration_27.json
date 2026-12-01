@@ -1,0 +1,24 @@
+{
+  "summary": "Tested the optional outline for round/oval items, in both backend and frontend. Everything requested works. BACKEND (new tests/test_round_outline.py, 8/8 pass; the full suite is 39/39): POST /api/generate with {shape:'round'} and no 'outline' field gives no outline. With a white photo and cut_color #FF0000, the PNG has 0 red pixels. outline:false also gives 0 red pixels. outline:true draws the ring (2360 red pixels). Edge sampling with a blue photo: pixels just outside the ellipse are pure white when the outline is off, and cut_color when it is on. A rect item with outline:true draws no ring. PDF: with the outline off there is no curve stroke (only the 'W* n' clip). With the outline on there is a curve path followed by 'S'. outline:'maybe' returns 422. FRONTEND desktop 1920x800: after upload, I selected item-0 and clicked item-0-shape-round. item-0-outline-switch is visible and unchecked by default. The preview has no [data-testid^=outline-] element, no ellipse outside the clipPath, and no grey #94A3B8 rect stroke: only the clipped photo. Switch ON renders outline-0 with stroke #000000 (the cut colour). Switch OFF removes it again. UI exports: the PDF with the outline off has a clip and no ellipse stroke; the PDF with the outline on has the ellipse stroke. PNG 150 dpi from the UI: 352 dark pixels with the outline off (cut marks only) vs 2300 with it on. MOBILE 390x844 (touch): the switch is visible in the Immagini panel card (318,658, 36x20). Tap ON shows outline-0, tap OFF removes it. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ItemCard 'Contorno visibile' switch (and the shadcn Switch generally)", "issues": ["The two states look reversed on the dark theme. Unchecked has a light-grey track (bg-input), so it looks 'on'. Checked has a near-black track (bg-primary = 9% grey) that disappears into the #0F1A2A card, leaving only the white thumb. Users may read OFF as ON. Give the checked state an accent colour, e.g. data-[state=checked]:bg-[#00A8E8], and the unchecked state a dark slate track."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_round_outline.py", "/app/test_reports/pytest/pytest_round_outline.xml"],
+  "action_items": ["Optional: restyle the Switch checked/unchecked colours for the dark UI, so 'Contorno visibile' OFF does not look like ON."],
+  "critical_code_review_comments": [
+    "SheetPreview: on the back side round tiles draw neither an outline nor a rect, which is correct. Front round tiles no longer draw the grey helper rect, as required.",
+    "Old saved works/models without an 'outline' key: item.outline is undefined, which is falsy, so no outline is drawn, and JSON.stringify drops the key, so the backend default false applies. Consistent with the new default.",
+    "server.py outlined() is shared by PDF and raster rendering. Good, no duplication."
+  ],
+  "updated_files": ["/app/backend/tests/test_round_outline.py"],
+  "success_rate": {"backend": "100% (8/8 new, 39/39 total)", "frontend": "100% functional (1 minor design issue)"},
+  "seed_data_creation": "None. Local test image /tmp/ph.jpg (600x800 blue with a yellow ellipse). No DB records.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Grid is centred on the sheet, so pixel tests locate the photo bbox dynamically (see ring_dark in test_round_outline.py). PDF outline detection: the content stream has the ellipse curve ('c' ops) followed by 'S' only when outline is on; the clip uses 'W* n'. pytest.ini uses xdist (-n); do not pass -p no:xdist. Desktop export: export-options-btn, then format-png/format-pdf and dpi-select, then export-btn with expect_download."
+}
