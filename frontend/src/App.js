@@ -34,7 +34,7 @@ const DEFAULTS = {
 };
 
 let uid = 0;
-const newItem = (front = null) => ({ id: ++uid, front, back: null, copies: 1, width: 9.5, height: 13.5, fit: "cover", shape: "rect", outline: true, tag: false, frontTxt: newTxt({ pos: "left", on: false }), backTxt: newTxt(), deco: newDeco() });
+const newItem = (front = null) => ({ id: ++uid, front, back: null, copies: 1, width: 9.5, height: 13.5, fit: "cover", shape: "rect", outline: false, tag: false, frontTxt: newTxt({ pos: "left", on: false }), backTxt: newTxt(), deco: newDeco() });
 const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
 const fmtPatch = (f) => (!f ? {} : f.id === "tag" ? { tag: true, width: f.w, height: f.h, shape: "rect" } : { tag: false, width: f.w, height: f.h });
 const thumbOf = (img) => {

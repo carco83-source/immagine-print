@@ -37,10 +37,9 @@ export const SheetPreview = ({ info, page, p, items, side, tagUrls = {}, uid = "
                 <rect x={t.x} y={t.y} width={t.w} height={t.h} fill="#E5E7EB" />
               )}
             </g>
-            {round ? (
-              <ellipse data-testid={tid(!isBack && items[t.idx]?.outline ? `outline-${i}` : undefined)} cx={t.x + t.w / 2} cy={t.y + t.h / 2} rx={t.w / 2} ry={t.h / 2} fill="none"
-                stroke={!isBack && items[t.idx]?.outline ? p.cut_color : "#94A3B8"} strokeWidth={!isBack && items[t.idx]?.outline ? 0.03 : 0.015} />
-            ) : (
+            {round ? (!isBack && items[t.idx]?.outline && (
+              <ellipse data-testid={tid(`outline-${i}`)} cx={t.x + t.w / 2} cy={t.y + t.h / 2} rx={t.w / 2} ry={t.h / 2} fill="none" stroke={p.cut_color} strokeWidth={0.03} />
+            )) : (
               <rect x={t.x} y={t.y} width={t.w} height={t.h} fill="none" stroke="#94A3B8" strokeWidth={0.015} />
             )}
             <text x={t.x + 0.2} y={t.y + 0.5} fontSize={0.38} fontFamily="JetBrains Mono, monospace" fill={isBack ? "#9333EA" : "#0B0F17"} opacity={0.6}>

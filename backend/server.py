@@ -33,7 +33,7 @@ class Item(BaseModel):
     copies: int = Field(ge=1, le=1000)
     fit: Literal["cover", "contain", "stretch"] = "cover"
     shape: Literal["rect", "round"] = "rect"
-    outline: bool = True
+    outline: bool = False
     hires: bool = False
 
 

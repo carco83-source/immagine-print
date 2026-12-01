@@ -59,7 +59,7 @@ export const ItemCard = ({ item, i, p, onSave, update, remove, canRemove, onMany
           options={[{ value: "rect", label: "Squadrata" }, { value: "round", label: "Rotonda / Ovale" }]} />
         {item.shape === "round" && (
           <label className="mt-2 flex cursor-pointer items-center justify-between text-xs text-slate-400">
-            Contorno (solo fronte)
+            <span>Contorno visibile <span className="text-slate-500">(linea sul fronte, facoltativa)</span></span>
             <Switch data-testid={`${t}-outline-switch`} checked={item.outline} onCheckedChange={(v) => set({ outline: v })} />
           </label>
         )}
