@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only test of proportional ±1 cm scaling and mixed round/square shapes on the same sheet. DESKTOP 1920x800: I uploaded 3 images and selected item-0. sel-scale-up takes 9.5x13.5 to 10.5x14.92, and with link-all ON all 3 item titles update. sel-scale-down takes it to 8.5x12.08. Stepping down 8 times gives 8.5/12.08, 7.5/10.66 ... 1.5/2.14, all proportional. Undo/redo work: clicks spaced more than 400 ms apart undo one at a time; faster clicks merge into one undo step, which is the useHistory design, and the upload step is kept. MIXED SHAPES (link-all ON): item-1-shape-round makes only tile-1 clipped round; tile-0 and tile-2 stay square. item-1-outline-switch ON shows only outline-1. Setting C to round leaves C's outline unchecked by default, so outline is not shared. sel-scale-up on B still sets the width/height of A, B and C to 7x9.33. A stays Squadrata. EXPORTS from the UI: the PDF has 3 image Do; 2 'W* n' ellipse clips (B, C) and A is unclipped; there is exactly 1 ellipse stroke (B only). PNG 300 dpi: tile A's corner pixel is blue (square), the B and C corners are white (round); dark pixels number 5612 in the B region (outline) vs 118 in C. MOBILE 390x844: in the dock-size-btn panel, sel-scale-up/down are visible (43x26 px) and work: 10.5x14.92, then 8.5x12.08 after two downs. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SelSize scale()", "issue": "Rounding drift of the aspect ratio. 9.5x13.5, then 8 x (-1), then 8 x (+1), ends at 9.5x13.58 instead of 13.5, because each step scales the already rounded height. It is small but builds up, so going down and back up does not return to the original size.", "selector": "[data-testid='sel-scale-up'],[data-testid='sel-scale-down']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional (LOW): make the proportional scaling free of drift. Keep a base aspect ratio (e.g. store item.aspect when the size is set via inputs/format, or use the ratio from the initial height/width) and compute height = round(w * aspect, 2), instead of sel.height * (w/sel.width)."
+  ],
+  "critical_code_review_comments": [
+    "App.js shared() excludes shape/outline. As a result, fillFiles (multi-drop on one card) and addFiles/fromFirst create new items as 'rect' even when the base or first item is round. This fits the 'one must not exclude the other' request, but users who expect new images to inherit 'Rotonda' may be surprised. Product decision; just be aware.",
+    "Rapid +1 clicks (under 400 ms apart) merge into a single undo step because of the useHistory debounce. This is acceptable and consistent with the rest of the app.",
+    "Not exercised: clicking down from 1.5 to reach the width-1 floor and the disabled state (the loop stopped at 1.5). The code clamps to Math.max(1, ...) and disables at width <= 1.05, which looks correct."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% functional (1 low-priority rounding drift)"},
+  "seed_data_creation": "None. Local images /tmp/t_a.jpg, t_b.jpg, t_c.jpg (600x850 in blue/red/green with a yellow ellipse).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Upload via add-images-input; select via item-N-title. Shape: item-N-shape-round/rect; outline: item-N-outline-switch. Preview tiles: tile-N; round tiles contain g[clip-path]; outline-N ellipse. Export: export-options-btn, then format-pdf/format-png, then Escape, then export-btn with expect_download. The PDF content stream has a round clip ('... c W* n') and an outline stroke (curve followed by 'S'). Wait more than 400 ms between edits if you test undo step by step."
+}

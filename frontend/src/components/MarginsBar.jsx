@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Wand2, Copy, Plus, Minus, FileText, Ruler, Pencil, Images, Crop, Type, Square, Circle, Heart } from "lucide-react";
 import { Sq } from "./MobileWork";
 import { NumField } from "./Field";
@@ -10,9 +11,13 @@ const label = "block text-[10px] font-medium uppercase tracking-wider text-slate
 export const SelSize = ({ sel, idx, update, sizeAll }) => {
   const ratio = sel.front ? sel.front.h / sel.front.w : null;
   const set = (patch) => update(sel.id, patch);
+  const last = useRef({});
   const scale = (d) => {
-    const w = Math.max(1, +(sel.width + d).toFixed(2));
-    set({ width: w, height: +(sel.height * (w / sel.width)).toFixed(2) });
+    const L = last.current;
+    const r = L.id === sel.id && L.w === sel.width && L.h === sel.height ? L.r : sel.height / sel.width;
+    const w = Math.max(1, +(sel.width + d).toFixed(2)), h = +(w * r).toFixed(2);
+    last.current = { id: sel.id, w, h, r };
+    set({ width: w, height: h });
   };
   return (
     <div data-testid="sel-size" className="rounded-md border border-[#00A8E8]/40 bg-[#00A8E8]/5 p-2">

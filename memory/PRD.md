@@ -62,6 +62,7 @@
 - Smartphone dock: Misure + Margini in un solo pulsante "Misure"; nuovo pulsante "Modifica" che apre l'editor dell'immagine selezionata
 - Smartphone v2: barra in alto a icone quadrate (Formati, F/R, Taglio, Fronte/Retro, Annulla/Ripeti); anteprima ~80% schermo; dock in basso a icone (Immagini, Foglio, Misure, Modifica, Ritaglia, Testo, Riquadro, Cerchio, Cuore, Gomma, Salva, Genera); testi/forme modificati direttamente sopra la foto nel foglio (TileOverlay + DecoStage overlay), modifica/ritaglio immagine al posto dell'anteprima
 - Contorno delle immagini rotonde/ovali facoltativo e spento di default (nessuna linea guida in anteprima se spento); interruttori con stato acceso azzurro
+- Ingrandimento/riduzione proporzionale ±1 cm (sel-scale-up/down, senza deriva); forma e contorno non condivisi con "Modifica tutte insieme" → rotonde e squadrate nello stesso foglio
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload
