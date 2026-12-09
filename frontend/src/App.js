@@ -296,6 +296,17 @@ export default function App() {
           <div className={`flex flex-wrap items-center justify-between gap-2 px-4 pt-3 ${work?.tab === "image" && !desktop ? "hidden" : ""}`}>
             <div className="flex items-center gap-2">
               <span className="hidden font-mono text-[11px] uppercase tracking-widest text-slate-500 lg:inline">Anteprima</span>
+              {!desktop && items.length > 1 && (
+                <div data-testid="pick-items" className="flex max-w-[55vw] gap-1 overflow-x-auto">
+                  {items.map((it, i) => (
+                    <button key={it.id} data-testid={`pick-item-${i}`} onClick={() => { setSelId(it.id); setWork((w) => (w ? { ...w, id: it.id, n: Date.now() } : w)); }}
+                      className="h-8 w-8 shrink-0 rounded-md border font-mono text-xs font-bold transition-colors"
+                      style={it.id === sel?.id ? { background: "#00A8E8", borderColor: "#00A8E8", color: "#0B0F17" } : { borderColor: "#334155", color: "#CBD5E1" }}>
+                      {String.fromCharCode(65 + i)}
+                    </button>
+                  ))}
+                </div>
+              )}
               {info.pages.length > 1 && (
                 <div className="flex items-center gap-1 rounded-md border border-slate-800 bg-[#111827] p-1">
                   <button data-testid="page-prev-btn" disabled={page === 0} onClick={() => setPageIdx(page - 1)} className="p-1 text-slate-400 hover:text-white disabled:opacity-30"><ChevronLeft size={14} /></button>
