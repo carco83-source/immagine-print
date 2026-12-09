@@ -1,4 +1,4 @@
-import { Wand2, Copy, FileText, Ruler, Pencil, Images, Crop, Type, Square, Circle, Heart } from "lucide-react";
+import { Wand2, Copy, Plus, Minus, FileText, Ruler, Pencil, Images, Crop, Type, Square, Circle, Heart } from "lucide-react";
 import { Sq } from "./MobileWork";
 import { NumField } from "./Field";
 import { SheetFormat } from "./SheetFormat";
@@ -10,6 +10,10 @@ const label = "block text-[10px] font-medium uppercase tracking-wider text-slate
 export const SelSize = ({ sel, idx, update, sizeAll }) => {
   const ratio = sel.front ? sel.front.h / sel.front.w : null;
   const set = (patch) => update(sel.id, patch);
+  const scale = (d) => {
+    const w = Math.max(1, +(sel.width + d).toFixed(2));
+    set({ width: w, height: +(sel.height * (w / sel.width)).toFixed(2) });
+  };
   return (
     <div data-testid="sel-size" className="rounded-md border border-[#00A8E8]/40 bg-[#00A8E8]/5 p-2">
       <span className={label}>Misure <span data-testid="sel-size-name" className="font-mono normal-case tracking-normal text-[#00A8E8]">Immagine {String.fromCharCode(65 + idx)}</span></span>
@@ -18,6 +22,13 @@ export const SelSize = ({ sel, idx, update, sizeAll }) => {
         <div className="min-w-0 flex-1"><NumField unit="" label="Alt. cm" value={sel.height} onChange={(v) => set({ height: v })} testid="sel-height-input" min={0.1} /></div>
         <button data-testid="sel-ratio-btn" disabled={!ratio} onClick={() => set({ height: +(sel.width * ratio).toFixed(2) })} title="Altezza in proporzione all'immagine"
           className="mb-0.5 rounded-md border border-slate-700 p-2 text-slate-400 transition-colors hover:border-slate-400 hover:text-white disabled:opacity-30"><Wand2 size={14} /></button>
+      </div>
+      <div className="mt-1.5 flex items-center gap-1.5">
+        <span className="flex-1 text-[10px] text-slate-400">Proporzionale ±1 cm</span>
+        {[[-1, "sel-scale-down", Minus], [1, "sel-scale-up", Plus]].map(([d, id, Icon]) => (
+          <button key={id} data-testid={id} disabled={d < 0 && sel.width <= 1.05} onClick={() => scale(d)} title={d > 0 ? "Ingrandisci in proporzione di 1 cm" : "Riduci in proporzione di 1 cm"}
+            className="flex items-center gap-0.5 rounded-md border border-slate-700 px-2.5 py-1 text-[11px] text-slate-200 transition-colors hover:border-[#00A8E8] disabled:opacity-30"><Icon size={12} />1</button>
+        ))}
       </div>
       {sizeAll && (
         <button data-testid="sel-size-all-btn" onClick={() => sizeAll({ width: sel.width, height: sel.height })}

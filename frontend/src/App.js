@@ -84,7 +84,7 @@ export default function App() {
   const set = (patch) => setP((s) => ({ ...s, ...patch }));
   const [linkAll, setLinkAll] = useState(true);
   const [selId, setSelId] = useState(null);
-  const shared = (patch) => Object.fromEntries(Object.entries(patch).filter(([k]) => !["id", "front", "back"].includes(k)));
+  const shared = (patch) => Object.fromEntries(Object.entries(patch).filter(([k]) => !["id", "front", "back", "shape", "outline"].includes(k)));
   const update = (id, patch) => setItems((s) => {
     const common = linkAll ? shared(patch) : {};
     return s.map((it) => (it.id === id ? { ...it, ...patch } : { ...it, ...common }));
