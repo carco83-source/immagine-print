@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from "react";
-import { Undo2, Redo2, Layers } from "lucide-react";
+import { Undo2, Redo2, Layers, Link2 } from "lucide-react";
 
 export const sq = "flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md border border-slate-700 text-[9px] leading-none text-slate-300 transition-colors disabled:opacity-30";
 
@@ -11,11 +11,12 @@ export const Sq = ({ testid, icon: Icon, label, on, color = "#00A8E8", ...rest }
 );
 
 // Smartphone top bar: quick formats, front/back, cut options, undo/redo as square icons.
-export const MobileTopBar = ({ p, set, undo, redo, canUndo, canRedo, formats, cut, view, setView }) => (
+export const MobileTopBar = ({ p, set, undo, redo, canUndo, canRedo, formats, cut, view, setView, linkAll, setLinkAll, many }) => (
   <div data-testid="mobile-topbar" className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1">
     {formats}
     <Sq testid="duplex-toggle" icon={Layers} label="F/R" on={p.duplex} color="#9333EA" onClick={() => set({ duplex: !p.duplex })} />
     {cut}
+    {many && <Sq testid="link-all-toggle" icon={Link2} label={linkAll ? "Tutte" : "Singola"} on={linkAll} color="#00A8E8" onClick={() => setLinkAll(!linkAll)} />}
     {p.duplex && (
       <div className="flex shrink-0 flex-col gap-0.5">
         {[["front", "Fronte", "#2563EB"], ["back", "Retro", "#9333EA"]].map(([v, l, c]) => (

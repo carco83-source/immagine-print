@@ -269,7 +269,7 @@ export default function App() {
           </div>
           <h1 className="hidden font-display text-lg font-bold tracking-tight sm:block">Impagina<span className="text-slate-500">Print</span></h1>
         </div>
-        {!desktop && <MobileTopBar {...{ p, set, undo, redo, canUndo, canRedo, view, setView }}
+        {!desktop && <MobileTopBar {...{ p, set, undo, redo, canUndo, canRedo, view, setView, linkAll }} setLinkAll={(v) => { setLinkAll(v); toast(v ? "Le modifiche valgono per tutte le immagini" : "Le modifiche valgono solo per l'immagine selezionata"); }} many={items.length > 1}
           formats={<FormatsMenu compact current={activeFmt?.id} onPick={pickFormat} />} cut={<CutBack compact p={p} set={set} />} />}
         {desktop && <span data-testid="sheet-dims" className="shrink-0 font-mono text-[11px] text-slate-400">{p.sheet === "custom" ? "Su misura" : SHEETS[p.sheet].label} · {info.W} × {info.H} cm</span>}
       </header>
