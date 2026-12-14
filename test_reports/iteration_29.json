@@ -1,0 +1,21 @@
+{
+  "summary": "Frontend-only test of bomboniera tag text centring (lib/tag.js drawText). DESKTOP 1920x800 UI flow: formats-menu-btn -> format-tag, upload red front image to item-0-front-input, type text in item-0-back-txt-textarea, export PNG 300dpi (ZIP fronte.png + retro.png). Back tile located by mirroring the front red tile. Ink bbox (max channel <200) in the RIGHT half (531x295 px) for 12 exports: Edwardian/Great Vibes 2-line dx=0.0 dy=0.0 px; 1-line dx=+0.5 dy=-1.0; 3-line dx=+0.5 dy=0.0; Times/Tinos 2-line dx=+0.5 dy=+0.5; 1-line dx=-1.5 dy=+0.5; Snell/Pinyon 2-line dx=-0.5 dy=0; Edwardian scale 50% dx=+0.5 dy=+0.5 (text 201x113 px, centred). All within 0.35% (about 1.5 px at most), far below the 2% tolerance. Every line is also centred on its own (per-line centre offset 0 to 0.5 px). Margins to the right-half edges are 34-36 px against the 3 mm = 35.4 px target. The 34 px cases are anti-aliasing edge pixels (under 0.12 mm). No ink in the back's left half. Front text in 'Accanto (sinistra)' (the default) is centred in the left half (dx=-0.5, dy=0). 'Sopra l'immagine' is centred in the right half over the image (dx=-1.0, dy=0). Regression: align-left puts the short line at x=36 (the safe edge), and align-right ends it at 496 (34 px from the right edge); the long line fills the width. A deco back '+ Testo' layer (typed in the stage box) renders fully inside its box [106-957 x 103-192] and is centred (dx=+0.5, dy=0). No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/tmp/tagtest/analyze.py", "/tmp/tagtest/lines.py", "/tmp/tagtest/deco.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "drawText: the vertical block uses the first line's ascent and the last line's descent. If a middle line has a deeper descender or taller ascender, it is not included. This is harmless at a line gap of 1.15, but the ink box may not be exactly centred for odd glyph mixes.",
+    "Edge anti-aliasing pixels can come up to about 1 px (0.1 mm) inside the 3 mm safe margin. This is cosmetic. Adding a 1 px allowance to pad would make it strictly 3 mm or more."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none (client-side only)",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Tag flow: formats-menu-btn -> format-tag (force click); item-0-front-input; item-0-back-txt-textarea / -font (select values are the font families) / -scale (range; set it through the native value setter + input event) / -scale-auto / -align-left|center|right; item-0-front-txt-switch, item-0-front-txt-textarea, item-0-front-txt-pos-left|over; deco back: item-0-deco-back-add-text, then item-0-deco-back-stage-box-0-input. Export: export-options-btn -> format-png -> Escape -> export-btn (ZIP). At 300 dpi the tile is 1063x295 and the right half starts at x=532. The back tile x0 = W-1-(front_x0+1062). The mobile 390x844 sanity check was NOT done."
+}

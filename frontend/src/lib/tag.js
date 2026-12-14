@@ -68,8 +68,9 @@ export function drawText(ctx, c, x, y, w, h, safe) {
   if (!c?.text?.trim()) return;
   const lines = c.text.split("\n");
   const pad = safe ?? Math.min(w, h) * 0.1;
-  const aw = w - 2 * pad, ah = h - 2 * pad;
-  if (aw <= 0 || ah <= 0) return;
+  const aw0 = w - 2 * pad, ah0 = h - 2 * pad;
+  const aw = c.bold ? aw0 * 0.94 : aw0, ah = c.bold ? ah0 * 0.94 : ah0;
+  if (aw0 <= 0 || ah0 <= 0) return;
   const measure = (s) => {
     ctx.font = fontCss(c, s);
     ctx.textAlign = c.align; // bounding-box left/right are relative to the current alignment
@@ -85,6 +86,11 @@ export function drawText(ctx, c, x, y, w, h, safe) {
   const size = s0 * Math.min(aw / r.wid, ah / r.hgt) * Math.min(1, Math.max(0.2, (c.scale ?? 100) / 100));
   const { m, asc, hgt } = measure(size);
   ctx.fillStyle = c.color;
+  // stronger bold: script fonts have no bold face, so thicken glyphs with a same-colour stroke
+  const sw = c.bold ? size * 0.045 : 0;
+  ctx.strokeStyle = c.color;
+  ctx.lineWidth = sw;
+  ctx.lineJoin = "round";
   ctx.textAlign = c.align;
   ctx.textBaseline = "alphabetic";
   // visual centring: the inked block (first-line ascent to last-line descent) sits in the middle of the zone
@@ -92,9 +98,10 @@ export function drawText(ctx, c, x, y, w, h, safe) {
   lines.forEach((l, i) => {
     const L = m[i].actualBoundingBoxLeft || 0, R = m[i].actualBoundingBoxRight || m[i].width;
     // glyph box spans [tx-L, tx+R]; centre it on the zone for centred text
-    const ax = c.align === "left" ? x + pad + L : c.align === "right" ? x + w - pad - R : x + w / 2 + (L - R) / 2;
-    const tx = Math.min(Math.max(ax, x + pad + L), x + w - pad - R);
+    const ax = c.align === "left" ? x + pad + L + sw / 2 : c.align === "right" ? x + w - pad - R - sw / 2 : x + w / 2 + (L - R) / 2;
+    const tx = Math.min(Math.max(ax, x + pad + L + sw / 2), x + w - pad - R - sw / 2);
     ctx.fillText(l, tx, base + i * size * 1.15);
+    if (sw) ctx.strokeText(l, tx, base + i * size * 1.15);
   });
 }
 
