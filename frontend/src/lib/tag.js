@@ -75,8 +75,8 @@ export function drawText(ctx, c, x, y, w, h, safe) {
     ctx.textAlign = c.align; // bounding-box left/right are relative to the current alignment
 
     const m = lines.map((l) => ctx.measureText(l || " "));
-    const asc = Math.max(...m.map((x) => x.actualBoundingBoxAscent || s * 0.8));
-    const desc = Math.max(...m.map((x) => x.actualBoundingBoxDescent || s * 0.2));
+    const A = (x) => x.actualBoundingBoxAscent || s * 0.8, D = (x) => x.actualBoundingBoxDescent || s * 0.2;
+    const asc = A(m[0]), desc = D(m[m.length - 1]);
     const wid = Math.max(...m.map((x) => (x.actualBoundingBoxLeft || 0) + (x.actualBoundingBoxRight || x.width)));
     return { m, asc, desc, wid, hgt: s * 1.15 * (lines.length - 1) + asc + desc };
   };
@@ -87,11 +87,12 @@ export function drawText(ctx, c, x, y, w, h, safe) {
   ctx.fillStyle = c.color;
   ctx.textAlign = c.align;
   ctx.textBaseline = "alphabetic";
-  const ax = c.align === "left" ? x + pad : c.align === "right" ? x + w - pad : x + w / 2;
+  // visual centring: the inked block (first-line ascent to last-line descent) sits in the middle of the zone
   const base = y + h / 2 - hgt / 2 + asc;
   lines.forEach((l, i) => {
     const L = m[i].actualBoundingBoxLeft || 0, R = m[i].actualBoundingBoxRight || m[i].width;
-    // keep the glyph box inside [x+pad, x+w-pad] even for script overhangs
+    // glyph box spans [tx-L, tx+R]; centre it on the zone for centred text
+    const ax = c.align === "left" ? x + pad + L : c.align === "right" ? x + w - pad - R : x + w / 2 + (L - R) / 2;
     const tx = Math.min(Math.max(ax, x + pad + L), x + w - pad - R);
     ctx.fillText(l, tx, base + i * size * 1.15);
   });
