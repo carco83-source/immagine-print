@@ -64,6 +64,7 @@
 - Contorno delle immagini rotonde/ovali facoltativo e spento di default (nessuna linea guida in anteprima se spento); interruttori con stato acceso azzurro
 - Ingrandimento/riduzione proporzionale ±1 cm (sel-scale-up/down, senza deriva); forma e contorno non condivisi con "Modifica tutte insieme" → rotonde e squadrate nello stesso foglio
 - Testo bomboniera centrato visivamente (orizzontale e verticale) nel riquadro destro; grassetto più marcato (contorno dello stesso colore, entro i 3 mm)
+- Segni di taglio esterni che si incrociano all'angolo (dal bordo esterno fino a 2 mm oltre l'angolo), così dopo il primo taglio resta la linea dell'altro lato
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload

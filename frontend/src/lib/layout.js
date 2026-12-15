@@ -69,16 +69,20 @@ const hits = ([x1, y1, x2, y2], tiles) =>
   );
 
 export function cutLines(page) {
-  const segs = [];
+  // outer marks cross the tile corner so the other side's line survives the first cut
+  const X = 0.2, segs = [];
   page.forEach((t) => {
-    [t.x, t.x + t.w].forEach((x) => {
-      segs.push([x, t.y - O - L, x, t.y - O], [x, t.y + t.h + O, x, t.y + t.h + O + L]);
+    const x0 = t.x, x1 = t.x + t.w, y0 = t.y, y1 = t.y + t.h;
+    [x0, x1].forEach((x) => {
+      if (!hits([x, y0 - O - L, x, y0 - O], page)) segs.push([x, y0 - O - L, x, y0 + X]);
+      if (!hits([x, y1 + O, x, y1 + O + L], page)) segs.push([x, y1 - X, x, y1 + O + L]);
     });
-    [t.y, t.y + t.h].forEach((y) => {
-      segs.push([t.x - O - L, y, t.x - O, y], [t.x + t.w + O, y, t.x + t.w + O + L, y]);
+    [y0, y1].forEach((y) => {
+      if (!hits([x0 - O - L, y, x0 - O, y], page)) segs.push([x0 - O - L, y, x0 + X, y]);
+      if (!hits([x1 + O, y, x1 + O + L, y], page)) segs.push([x1 - X, y, x1 + O + L, y]);
     });
   });
-  return segs.filter((s) => !hits(s, page));
+  return segs;
 }
 
 const CROSS = 0.2;

@@ -116,16 +116,22 @@ def _hits(seg, tiles):
 
 
 def cut_lines(page):
-    o, ln = MARK_OFFSET, MARK_LEN
+    # outer marks run from outside through the tile corner so the other side's line survives the first cut
+    o, ln, X = MARK_OFFSET, MARK_LEN, CROSS
     segs = set()
     for t in page:
-        for x in (t["x"], t["x"] + t["w"]):
-            segs.add((x, t["y"] - o - ln, x, t["y"] - o))
-            segs.add((x, t["y"] + t["h"] + o, x, t["y"] + t["h"] + o + ln))
-        for y in (t["y"], t["y"] + t["h"]):
-            segs.add((t["x"] - o - ln, y, t["x"] - o, y))
-            segs.add((t["x"] + t["w"] + o, y, t["x"] + t["w"] + o + ln, y))
-    return [tuple(round(v, 4) for v in s) for s in segs if not _hits(s, page)]
+        x0, x1, y0, y1 = t["x"], t["x"] + t["w"], t["y"], t["y"] + t["h"]
+        for x in (x0, x1):
+            if not _hits((x, y0 - o - ln, x, y0 - o), page):
+                segs.add((x, y0 - o - ln, x, y0 + X))
+            if not _hits((x, y1 + o, x, y1 + o + ln), page):
+                segs.add((x, y1 - X, x, y1 + o + ln))
+        for y in (y0, y1):
+            if not _hits((x0 - o - ln, y, x0 - o, y), page):
+                segs.add((x0 - o - ln, y, x0 + X, y))
+            if not _hits((x1 + o, y, x1 + o + ln, y), page):
+                segs.add((x1 - X, y, x1 + o + ln, y))
+    return [tuple(round(v, 4) for v in s) for s in segs]
 
 
 CROSS = 0.2
