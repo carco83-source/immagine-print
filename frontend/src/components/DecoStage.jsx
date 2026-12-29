@@ -107,6 +107,17 @@ export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChang
     return () => window.removeEventListener("keydown", key);
   }, [sel, onDelete, testid]);
 
+  // visible editing text sized to fit the box so the caret follows what is typed
+  const editStyle = (l, el) => {
+    const bw = ((el?.clientWidth || 300) * l.w) / 100, bh = ((el?.clientHeight || 200) * l.h) / 100;
+    const lines = (l.txt?.text || " ").split("\n");
+    const longest = Math.max(4, ...lines.map((s) => s.length));
+    const fs = Math.max(10, Math.min(40, (bh * 0.85) / (lines.length * 1.2), (bw * 1.8) / longest));
+    const pad = Math.max(0, (bh - lines.length * fs * 1.2) / 2);
+    return { fontFamily: l.txt?.font, color: l.txt?.color || "#111", fontWeight: l.txt?.bold ? 700 : 400, fontStyle: l.txt?.italic ? "italic" : "normal",
+      textAlign: l.txt?.align || "center", fontSize: `${fs}px`, lineHeight: 1.2, paddingTop: `${pad}px`, paddingBottom: 0 };
+  };
+
   const start = (e, l, mode) => {
     e.stopPropagation();
     e.preventDefault();
@@ -133,8 +144,8 @@ export const DecoStage = ({ item, side, wcm, hcm, layers, sel, onSelect, onChang
               <textarea data-testid={`${testid}-box-${k}-input`} autoFocus value={l.txt?.text || ""} placeholder="Scrivi qui…"
                 onPointerDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === "Escape" && setEdit(null)}
                 onChange={(e) => onChange(l.id, { txt: { ...l.txt, text: e.target.value } })}
-                className="absolute inset-0 z-10 h-full w-full resize-none overflow-hidden bg-[#00A8E8]/5 p-1 text-center text-sm leading-tight text-transparent caret-[#E6007E] outline-none placeholder:text-slate-500"
-                style={{ fontFamily: l.txt?.font }} />
+                className="absolute inset-0 z-10 h-full w-full resize-none overflow-hidden bg-white/90 px-1 caret-[#E6007E] outline-none placeholder:text-slate-400"
+                style={editStyle(l, ref.current)} />
             )}
             {on && edit !== l.id && <span className="pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm bg-[#0B0F17]/80 px-1 text-[9px] text-[#00A8E8]">tocca di nuovo per scrivere</span>}
             {!on && <span className="absolute -left-px -top-4 rounded-sm bg-[#00A8E8]/80 px-1 font-mono text-[9px] text-white">{k + 1}</span>}
