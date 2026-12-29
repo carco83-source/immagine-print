@@ -83,7 +83,7 @@ export function drawText(ctx, c, x, y, w, h, safe) {
   };
   const s0 = 100;
   const r = measure(s0);
-  const size = s0 * Math.min(aw / r.wid, ah / r.hgt) * Math.min(1, Math.max(0.2, (c.scale ?? 100) / 100));
+  const size = s0 * Math.min(aw / r.wid, ah / r.hgt) * Math.min(1.5, Math.max(0.2, (c.scale ?? 100) / 100));
   const { m, asc, hgt } = measure(size);
   ctx.fillStyle = c.color;
   // stronger bold: script fonts have no bold face, so thicken glyphs with a same-colour stroke

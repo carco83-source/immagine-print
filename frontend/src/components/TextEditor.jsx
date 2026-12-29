@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { toast } from "sonner";
-import { Upload, Bold, Italic, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
+import { Upload, Bold, Italic, AlignLeft, AlignCenter, AlignRight, Minus, Plus } from "lucide-react";
 import { TAG_FONTS, addFontFile, useFonts } from "../lib/tag";
 import { Segmented } from "./Field";
 
@@ -11,6 +11,7 @@ export const TextEditor = ({ cfg, onChange, t, title, accent, showPos, placehold
   const custom = useFonts();
   const ref = useRef(null);
   const fonts = [...TAG_FONTS, ...custom];
+  const maxScale = safeNote ? 100 : 150;
   const onFont = async (file) => {
     if (!file) return;
     try {
@@ -57,19 +58,19 @@ export const TextEditor = ({ cfg, onChange, t, title, accent, showPos, placehold
           <button key={v} data-testid={`${t}-align-${v}`} onClick={() => onChange({ align: v })} title={`Allinea ${v}`} className={tog(cfg.align === v)}><Icon size={13} /></button>
         ))}
       </div>
-      {safeNote && (
-        <div className="mt-2.5">
-          <div className="flex items-center gap-2 text-[10px] text-slate-400">
-            <span className="w-24 shrink-0">Dimensione testo</span>
-            <input data-testid={`${t}-scale`} type="range" min={20} max={100} value={cfg.scale ?? 100} onChange={(e) => onChange({ scale: +e.target.value })}
-              className="edit-slider min-w-0 flex-1" style={{ accentColor: accent }} />
-            <button data-testid={`${t}-scale-auto`} onClick={() => onChange({ scale: 100 })} className="w-14 text-right font-mono text-slate-300 hover:text-white">
-              {(cfg.scale ?? 100) === 100 ? "Auto" : `${cfg.scale}%`}
-            </button>
-          </div>
-          <p data-testid={`${t}-safe-note`} className="mt-1 text-[10px] text-slate-500">{safeNote}</p>
+      <div className="mt-2.5">
+        <div className="flex items-center gap-2 text-[10px] text-slate-400">
+          <span className="w-20 shrink-0">Dimensione testo</span>
+          <button data-testid={`${t}-scale-down`} onClick={() => onChange({ scale: Math.max(20, (cfg.scale ?? 100) - 5) })} title="Più piccolo" className={tog(false)}><Minus size={13} /></button>
+          <input data-testid={`${t}-scale`} type="range" min={20} max={maxScale} value={cfg.scale ?? 100} onChange={(e) => onChange({ scale: +e.target.value })}
+            className="edit-slider min-w-0 flex-1" style={{ accentColor: accent }} />
+          <button data-testid={`${t}-scale-up`} onClick={() => onChange({ scale: Math.min(maxScale, (cfg.scale ?? 100) + 5) })} title="Più grande" className={tog(false)}><Plus size={13} /></button>
+          <button data-testid={`${t}-scale-auto`} onClick={() => onChange({ scale: 100 })} title="Torna ad adattamento automatico" className="w-12 text-right font-mono text-slate-300 hover:text-white">
+            {(cfg.scale ?? 100) === 100 ? "Auto" : `${cfg.scale}%`}
+          </button>
         </div>
-      )}
+        {safeNote && <p data-testid={`${t}-safe-note`} className="mt-1 text-[10px] text-slate-500">{safeNote}</p>}
+      </div>
     </div>
   );
 };

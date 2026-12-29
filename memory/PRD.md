@@ -66,6 +66,7 @@
 - Testo bomboniera centrato visivamente (orizzontale e verticale) nel riquadro destro; grassetto più marcato (contorno dello stesso colore, entro i 3 mm)
 - Segni di taglio esterni che si incrociano all'angolo (dal bordo esterno fino a 2 mm oltre l'angolo), così dopo il primo taglio resta la linea dell'altro lato
 - Scrittura nel riquadro: testo visibile (carattere, colore, stile, allineamento) con cursore che segue le lettere e gli a capo
+- Dimensione testo regolabile per ogni testo/forma: − / cursore / + (20–150%, Auto = riempie il riquadro); biglietto bomboniera max 100% per i 3 mm
 
 ## Backlog
 - P1: abbondanza (bleed); limite dimensione upload
